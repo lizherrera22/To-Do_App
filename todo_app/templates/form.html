@@ -1,0 +1,11 @@
+{% extends "todos/base.html" %}
+
+{% block content %}
+<h2>{% if form.instance.pk %}Edit Todo{% else %}New Todo{% endif %}</h2>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Save</button>
+</form>
+<a href="{% url 'todos_list' %}">Back to List</a>
+{% endblock %}
