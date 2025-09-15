@@ -18,3 +18,6 @@ def login_view(request):
     else:
         form = AuthenticationForm()
     return render(request, "user/login.html", {"form": form})
+
+def landing(request):
+    return render(request, "landing.html")
