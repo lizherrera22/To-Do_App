@@ -1,0 +1,22 @@
+{% extends "todos/base.html" %}
+
+
+{% block nav %}
+{% include "todos/navbar/navbar1.html" %}
+{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: center; align-items: center; height: 500px; margin: 100px; border: 1px solid black; border-radius: 2px;">
+    <div style="display: flex-container; justify-content: left; align-items: left; margin: 50px ">
+            <h2>{% if form.instance.pk %}Edit ToDo{% else %}New ToDo{% endif %}</h2>
+    </div>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div style="margin-top: 10px;">
+            <button type="submit">Save</button>
+            <a href="{% url 'todos_list' %}">Cancel</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
