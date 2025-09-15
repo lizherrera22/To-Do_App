@@ -1,7 +1,7 @@
 {% extends "todos/base.html" %}
 
 {% block content %}
-<h2>Todo List</h2>
+<h2>ToDo List</h2>
 <ul>
   {% for todo in todos %}
     <li>
@@ -9,8 +9,8 @@
       <a href="{% url 'todo_edit' todo.id %}">Edit</a>
     </li>
   {% empty %}
-    <li>No todos yet.</li>
+    <li>No ToDos yet.</li>
   {% endfor %}
 </ul>
-<a href="{% url 'todo_create' %}">Add New Todo</a>
+<a href="{% url 'todo_create' %}">Add New ToDo</a>
 {% endblock %}
