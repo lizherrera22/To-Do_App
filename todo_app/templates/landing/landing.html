@@ -1,7 +1,10 @@
-{% extends "todos/base.html" %}
+{% extends "../base.html" %}
 {% load static %}
 
-{% block title %}Landing{% endblock %}
+
+{% block nav %}
+{% include "../navbar/navbar.html" %}
+{% endblock %}
 
 {% block content %}
 <div class="d-flex justify-content-center align-items-center" style="min-height: 60vh;">

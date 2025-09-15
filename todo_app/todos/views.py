@@ -20,4 +20,4 @@ def login_view(request):
     return render(request, "user/login.html", {"form": form})
 
 def landing(request):
-    return render(request, "landing.html")
+    return render(request, "landing/landing.html")
