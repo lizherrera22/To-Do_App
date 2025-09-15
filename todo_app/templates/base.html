@@ -1,11 +1,11 @@
 <!DOCTYPE html>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta2/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-BmbxuPwQa2lc/FVzBcNJ7UAyJxM6wuqIj61tLrc4wSX0szH/Ev+nYRRuWlolflfl" crossorigin="anonymous">
 <html>
 <head>
-    <title>Todo App</title>
 </head>
-<body>
-    <h1>Todo App</h1>
-    <hr>
-    {% block content %}{% endblock %}
+<body class="d-flex flex-column min-vh-100">
+  {% block nav %}{% endblock %}
+  {% block content %}{% endblock %}
 </body>
 </html>
