@@ -72,7 +72,7 @@ def logout_view(request):
     return redirect("/")
 
 def landing(request):
-    return render(request, "landing/landing.html")
+    return render(request, "todos/landing/landing.html")
 
 def about(request):
-    return render(request, "about/about.html")
+    return render(request, "todos/about/about.html")
