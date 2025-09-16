@@ -10,7 +10,7 @@
         <a class="navbar-brand" href="{% url 'todos_list' %}">Todos</a>
         <a class="navbar-brand" href="{% url 'teams' %}">Teams</a>
         {% if user.is_authenticated %}
-        <span class="navbar-brand">{{ request.user.email }}</span>
+        <span class="navbar-brand">{{ user.username }}</span>
         {% else %}
         <a class="navbar-brand" href="{% url 'login' %}">Login</a>
         {% endif %}

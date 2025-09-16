@@ -10,5 +10,6 @@ urlpatterns = [
     path('dashboard/', views.dashboard, name='dashboard'),
     path('teams/', views.teams, name='teams'),
     path('login/', views.login_view, name="login"),
+    path('register/', views.register_view, name="register"),
     path('', views.home, name="navbar")
 ]

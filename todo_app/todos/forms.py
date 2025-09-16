@@ -1,7 +1,7 @@
 from django import forms
 from .models import Todo, Team
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
-from django.contrib.auth import authenticate
+from django.contrib.auth import authenticate, get_user_model
 from django.contrib.auth.models import User
 
 class DateInput(forms.DateInput):
@@ -31,41 +31,21 @@ class CustomUserCreationForm(UserCreationForm):
 
     def save(self, commit=True):
         user = super(CustomUserCreationForm, self).save(commit=False)
-        user.username = self.cleaned_data['email']  
+        user.username = self.cleaned_data['email'] 
         user.email = self.cleaned_data['email']
         if commit:
             user.save()
         return user
+    
+    def clean_email(self):
+        email = self.cleaned_data.get('email')
+        if get_user_model().objects.filter(email=email).exists():
+            raise forms.ValidationError("A user with that email already exists.")
+        return email
 
 class CustomAuthenticationForm(AuthenticationForm):
-    username = forms.EmailField(required=False)
-    password = forms.PasswordInput()
-    error_messages = {
-        "invalid_login": "Ah, ah, ah. You didn't say the magic word!",
-        "inactive": "Permission denied",
-    }
-    def clean_username(self):
-        super(CustomAuthenticationForm, self).clean()
-        username = self.cleaned_data.get('email')
-        if username:
-            self.user_cache = authenticate(
-                self.request,
-                username=username,
-                password= self.cleaned_data.get('password')
+    username = forms.EmailField(
+                required=True, 
+                widget=forms.EmailInput(attrs={'autofocus': True})
             )
-            if self.user_cache is None:
-                raise forms.ValidationError(
-                    'Invalid email or password'
-                )
-
-        return super().clean()
-    
-    def clean_password(self):
-        super(CustomAuthenticationForm, self).clean()
-        password = self.cleaned_data.get('password')
-        if password is None:
-            raise forms.ValidationError(
-                    'Invalid email or password'
-                )
-        return super().clean()
     

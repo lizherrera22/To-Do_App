@@ -7,19 +7,38 @@
 {% block content %}
 
   <div style="display: flex; justify-content: center; align-items: center; height: 500px; margin: 100px; border: 1px solid black; border-radius: 2px;">
-    <div class="">
-      <form class = "form-with-validation" action="/login" method="post">
+    <div class="display: flex; justify-content: center; align-items: center; height: 500px; margin: 100px; border: 1px solid black; border-radius: 2px;">
+      <form  class = "form-with-validation" style="display: flex; flex-direction: column; min-width: 50vw;" method="post">
           {% csrf_token %}
           <label for="{{ form.username.id_for_label }}">Email:</label>
           {{ form.username }}
-          <label for="{{ form.username.id_for_label }}">Password:</label>
-          {{ form.password }}
-          <div style="display: flex-container; justify-content: left; align-items: left; margin: 50px ">
+          {% if form.username.errors %}
+            {% for error in form.username.errors %}
+              <p>{{error}}</p>
+            {% endfor %}
+          {% endif %}
 
+          {% if form.non_field_errors %}
+            {% for error in form.non_field_errors %}
+              <p>{{error}}</p>
+            {% endfor %}
+          {% endif %}
+        
+
+          <label for="{{ form.password1.id_for_label }}">Password:</label>
+          {{ form.password }}
+          {% if form.password.errors %}
+          {% for error in form.password.errors %}
+          hi
+            <p>{{error}}</p>
+          {% endfor %}
+          {% endif %}
+
+        <div style="display: flex-container; justify-content: left; align-items: left; padding-top: 50px;">
             <button>Login</button>
             <button>Forgot Password</button>
-          </div>
-        </form>
+        </div>
+      </form>
     </div>
   </div>
 

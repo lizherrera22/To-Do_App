@@ -2,7 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponse
 from django.contrib import messages
 from .models import Todo
-from .forms import TodoForm
+from .forms import TodoForm, CustomAuthenticationForm, CustomUserCreationForm
 from django.template import loader
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.contrib.auth import authenticate, login
@@ -47,19 +47,26 @@ def teams(request):
     return render(request,'todos/teams.html')
 
 def home(request):
-    template = loader.get_template('todos/navbar/navbar2.html')
-    return HttpResponse(template.render())
+    return render(request, 'todos/navbar/navbar2.html')
 
 def register_view(request):
-    form = UserCreationForm()
-    return render(request, "")
+    if request.method == "POST":
+        form = CustomUserCreationForm(data=request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            return redirect("/")
+    else:
+        form = CustomUserCreationForm()
+    return render(request, "todos/user/register.html", {"form": form})
 
 def login_view(request):
     if request.method == "POST":
-        form = AuthenticationForm(data=request.POST)
+        form = CustomAuthenticationForm(data=request.POST)
         if form.is_valid():
-
+            login(request, form.get_user())
             return redirect("/")
     else:
-        form = AuthenticationForm()
+        form = CustomAuthenticationForm()
     return render(request, "todos/user/login.html", {"form": form})
+
