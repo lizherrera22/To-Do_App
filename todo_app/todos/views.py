@@ -21,3 +21,6 @@ def login_view(request):
 
 def landing(request):
     return render(request, "landing/landing.html")
+
+def about(request):
+    return render(request, "about/about.html")
