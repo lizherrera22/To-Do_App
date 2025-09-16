@@ -66,10 +66,10 @@ def login_view(request):
     else:
         form = CustomAuthenticationForm()
     return render(request, "todos/user/login.html", {"form": form})
-
+    
 def logout_view(request):
     logout(request)
     return redirect("/")
 
 def landing(request):
-    return render(request, "todos/landing/landing.html")
+    return render(request, "landing/landing.html")
