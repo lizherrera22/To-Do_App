@@ -14,7 +14,8 @@ services:
 
  django-web:
    build: .
-   container_name: todoapp-docker
+   volumes:
+     - ./:/app
    ports:
      - "8000:8000"
    depends_on:

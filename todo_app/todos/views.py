@@ -46,9 +46,6 @@ def dashboard(request):
 def teams(request):
     return render(request,'todos/teams.html')
 
-def home(request):
-    return render(request, 'todos/navbar/navbar2.html')
-
 def register_view(request):
     if request.method == "POST":
         form = CustomUserCreationForm(data=request.POST)
@@ -69,7 +66,11 @@ def login_view(request):
     else:
         form = CustomAuthenticationForm()
     return render(request, "todos/user/login.html", {"form": form})
-
+  
 def logout_view(request):
     logout(request)
     return redirect("/")
+
+def landing(request):
+    return render(request, "todos/landing/landing.html")
+

@@ -1,0 +1,14 @@
+{% extends "todos/base.html" %}
+{% load static %}
+
+
+{% block nav %}
+{% include "todos/navbar/navbar1.html" %}
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-center align-items-center" style="min-height: 90vh;">
+    <img src="{% static 'images/depaul_logo.png' %}" alt="DePaul University"
+    style="max-width: 450px;">
+</div>
+{% endblock %}
