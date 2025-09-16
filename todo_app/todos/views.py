@@ -5,7 +5,7 @@ from .models import Todo
 from .forms import TodoForm, CustomAuthenticationForm, CustomUserCreationForm
 from django.template import loader
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
-from django.contrib.auth import authenticate, login
+from django.contrib.auth import authenticate, login, logout
 
 def ping(request):
     return HttpResponse("pong")
@@ -70,3 +70,6 @@ def login_view(request):
         form = CustomAuthenticationForm()
     return render(request, "todos/user/login.html", {"form": form})
 
+def logout_view(request):
+    logout(request)
+    return redirect("/")
