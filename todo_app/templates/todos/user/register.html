@@ -1,0 +1,44 @@
+{% extends "../base.html" %}
+
+{% block nav %}
+{% include "../navbar/navbar1.html" %}
+{% endblock %}
+
+{% block content %}
+  <div style="display: flex; justify-content: center; align-items: center; height: 500px; margin: 100px; border: 1px solid black; border-radius: 2px;">
+    <div class="display: flex; justify-content: center; align-items: center; height: 500px; border: 1px solid black; border-radius: 2px;">
+      <form  class = "form-with-validation" style="display: flex; flex-direction: column; min-width: 50vw;" method="post">
+          {% csrf_token %}
+          <label for="{{ form.username.id_for_label }}">Email:</label>
+          {{ form.email }}
+          {% if form.email.errors %}
+          {% for error in form.email.errors %}
+            <p>{{error}}</p>
+          {% endfor %}
+          {% endif %}
+
+
+          <label for="{{ form.password1.id_for_label }}">Password:</label>
+          {{ form.password1 }}
+          {% if form.password2.errors %}
+          {% for error in form.password2.errors %}
+            <p>{{error}}</p>
+          {% endfor %}
+          {% endif %}
+
+          <label for="{{ form.password2.id_for_label }}">Confirm:</label>
+          {{ form.password2 }}
+          {% if form.password1.errors %}
+          {% for error in form.password1.errors %}
+            <p>{{error}}</p>
+          {% endfor %}
+          {% endif %}
+
+        <div style="display: flex-container; justify-content: left; align-items: left; padding-top: 50px;">
+            <button>Register</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+{% endblock %}

@@ -1,5 +1,8 @@
 from django import forms
 from .models import Todo, Team
+from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+from django.contrib.auth import authenticate, get_user_model
+from django.contrib.auth.models import User
 
 class DateInput(forms.DateInput):
     input_type = 'date'
@@ -19,3 +22,30 @@ class TodoForm(forms.ModelForm):
         team_name = self.cleaned_data['team']
         team, created = Team.objects.get_or_create(name=team_name)
         return team
+
+class CustomUserCreationForm(UserCreationForm):
+    email = forms.EmailField(required=True)
+    class Meta:
+        model = User
+        fields = ('email', 'password1', 'password2')
+
+    def save(self, commit=True):
+        user = super(CustomUserCreationForm, self).save(commit=False)
+        user.username = self.cleaned_data['email'] 
+        user.email = self.cleaned_data['email']
+        if commit:
+            user.save()
+        return user
+    
+    def clean_email(self):
+        email = self.cleaned_data.get('email')
+        if get_user_model().objects.filter(email=email).exists():
+            raise forms.ValidationError("A user with that email already exists.")
+        return email
+
+class CustomAuthenticationForm(AuthenticationForm):
+    username = forms.EmailField(
+                required=True, 
+                widget=forms.EmailInput(attrs={'autofocus': True})
+            )
+    
