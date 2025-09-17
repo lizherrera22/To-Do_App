@@ -6,9 +6,9 @@ class Team(models.Model):
 
 class Todo(models.Model):
     title = models.CharField(max_length=200)
-    description = models.TextField(blank=True)
+    description = models.TextField(blank=False)
     due_date = models.DateField()
-    category = models.CharField(max_length=100, blank=True)
+    category = models.CharField(max_length=100, blank=False)
     team = models.ForeignKey(Team, on_delete=models.SET_NULL, null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 

@@ -14,12 +14,12 @@
         {% csrf_token %}
         {{ form.as_p }}
         <div style="margin-top: 10px;">
-            <button type="submit">Save</button>
+            <button type="submit" class="btn btn-success">Save</button>
 
-            <button>
-                <a href="{% url 'todos_list' %}" style="text-decoration: none; color: black;" >Cancel</a>
-            </button>
-        </div>
+            
+                <a href="{% url 'todos_list' %}" class="btn btn-danger"
+                style = "margin-left: 10px;">Cancel</a>
+            </div>
     </form>
 </div>
 {% endblock %}
