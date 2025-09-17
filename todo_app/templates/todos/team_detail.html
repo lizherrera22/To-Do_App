@@ -1,0 +1,96 @@
+{% extends "todos/base.html" %}
+
+
+{% block nav %}
+{% include "todos/navbar/navbar2.html" %}
+{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: center; align-items: center; min-height: 50vh; 
+margin-left: 100px; margin-right:100px; border: 1px solid black; border-radius: 2px;">
+ <div class="display: flex; justify-content: center; align-items: center; min-height: 50vh; 
+margin-left: 100px; margin-right:100px; border: 1px solid black; border-radius: 2px;">
+
+<div class="container py-4">
+    <h1 class="mb-2" style="text-align: center;"> Team Name: {{ team.name }}</h1>
+    <p style="text-align: center;"> {{ team.description }} </p>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <h3 class="h5 mb-3">Team Members</h3>
+        <ul class="list-group mb-3">
+            {% for m in members %}
+                <li class="list-group-item"> {{ m.full_name }}</li>
+            {% empty %}
+            <li class="list-group-item">No members yet</li>
+            {% endfor %}
+        </ul>
+
+    <form method="post" action="{% url 'add_member' team.id %}" class="row g-2">
+        {% csrf_token %}
+        <div class="col-8 col-md-9">
+            <label>Add team member:</label>
+            <div class="d-flex">
+            {{ add_form.member_name }}
+        {% if add_form.member_name.errors %}
+        {% for error in add_form.member_name.errors %}
+            <p>{{ error }}></p>
+        {% endfor %}
+        {% endif %}
+        <div class="col-4 col-md-3">
+            <button type="submit" name="add_member" style="margin-left:12px;">Add</button>
+        </div>
+            </div>
+        </div>
+    </form>
+
+    <br>
+    <br>
+
+    <div class="col-lg-6">
+        <h3 class="h5 mb-3">Update Team</h3>
+    <form method="post" action="{% url 'update_team' team.id %}">
+        {% csrf_token %}
+        <p>
+            <label class="form-label">Name:</label>
+            {{ form.name }}
+            {% if form.name.errors %}
+            {% for error in form.name.errors %}
+                <p> {{ error }} </p>
+            {% endfor %}
+            {% endif %}
+        </p>
+
+        <p>
+            <label class="form-label">Description:</label>
+            {{ form.description }}
+            {% if form.description.errors %}
+            {% for error in form.description.errors %}
+                <p> {{ error }} </p>
+            {% endfor %}
+            {% endif %}
+        </p>
+
+        {% if form.non_field_errors %}
+        {% for error in form.non_field_errors %}
+            <p> {{ error }} </p>
+        {% endfor %}
+        {% endif %}
+
+        <div class="mb-3 d-flex gap-2">
+      <!---  {{ form.as_p }} -->
+        <button type="submit" class="btn btn-success" name="update_team">Update</button>
+        <button type="submit" class="btn btn-danger" formaction="{% url 'teams' %}">Cancel</button>
+    </form>
+
+    <!-- <form method="post" action="{% url 'cancel_update' %}">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Cancel</button>
+    </form> -->
+        </div>
+    </div>
+</div>
+</div>
+</div>
+{% endblock %}

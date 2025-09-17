@@ -15,4 +15,8 @@ urlpatterns = [
     path('password_recovery/', views.password_recovery, name = 'password_recovery'),
     path('about/', views.about, name="about"),
     path('', views.landing, name="landing"),
+    path('teams/<int:id>/', views.team_detail, name='team_detail'),
+    path('teams/<int:id>/add_member/', views.add_member, name='add_member'),
+    path('teams/<int:id>/update_team/', views.update_team, name='update_team'),
+    path('teams/cancel/', views.cancel_update, name='cancel_update')
 ]
