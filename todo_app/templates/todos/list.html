@@ -5,16 +5,20 @@
 {% endblock %}
 
 {% block content %}
-<h2>ToDo List</h2>
-<ul>
-  {% for todo in todos %}
-    <li>
-      {{ todo.title }} ({{ todo.due_date }}) 
-      <a href="{% url 'todo_edit' todo.id %}">Edit</a>
-    </li>
-  {% empty %}
-    <li>No ToDos yet.</li>
-  {% endfor %}
-</ul>
-<a href="{% url 'todo_create' %}">Add New ToDo</a>
+ <div style="display: flex; justify-content: center; align-items: center; height: 500px; margin: 100px; border: 1px solid black; border-radius: 2px;">
+    <div class="display: flex; justify-content: center; align-items: center; height: 500px; margin: 100px; border: 1px solid black; border-radius: 2px;">
+      <h2>ToDo List</h2>
+      <ul>
+        {% for todo in todos %}
+          <li>
+            {{ todo.title }} ({{ todo.due_date }}) 
+            <a href="{% url 'todo_edit' todo.id %}">Edit</a>
+          </li>
+        {% empty %}
+          <li>No ToDos yet.</li>
+        {% endfor %}
+      </ul>
+      <a href="{% url 'todo_create' %}">Add New ToDo</a>
+    </div>
+</div>
 {% endblock %}

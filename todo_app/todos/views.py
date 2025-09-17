@@ -37,9 +37,6 @@ def edit_todo(request, pk):
         form = TodoForm(instance=todo)
     return render(request,'todos/form.html', {'form': form, 'page_title': 'Edit ToDo'})
 
-def about(request):
-    return render(request,'todos/about.html')
-
 def dashboard(request):
     return render(request,'todos/dashboard.html')
 
@@ -83,3 +80,5 @@ def password_recovery(request):
 def landing(request):
     return render(request, "todos/landing/landing.html")
 
+def about(request):
+    return render(request, "todos/about/about.html")
