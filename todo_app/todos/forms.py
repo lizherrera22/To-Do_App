@@ -28,7 +28,7 @@ class TeamForm(forms.ModelForm):
         model = Team
         fields = ['name', 'description']
         widgets = {
-            'name': forms.TextInput(attrs={'placeholder':'name', 'required':True}),
+            'name': forms.TextInput(attrs={'placeholder':'name', 'required':True, 'style':'width: 50vh;'}),
             'description': forms.Textarea(attrs={'placeholder':'description', 'rows':3, 'required': True}),
         }
     
