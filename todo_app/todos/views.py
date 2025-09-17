@@ -14,13 +14,17 @@ def todos_list(request):
     items = Todo.objects.all()
     return render(request,'todos/list.html', {'todos': items})
 
+def dashboard_todos(request):
+    items = Todo.objects.all()
+    return render(request,'todos/dashboard.html', {'todos': items})
+
 def create_todo(request):
     if request.method == 'POST':
         form = TodoForm(request.POST)
         if form.is_valid():
             form.save()
             messages.success(request,'ToDo created.')
-            return redirect('todos_list')
+            return redirect('dashboard')
     else:
         form = TodoForm()
     return render(request,'todos/form.html', {'form': form, 'page_title': 'Create ToDo'})
