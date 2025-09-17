@@ -8,7 +8,8 @@
 
   <div style="display: flex; justify-content: center; align-items: center; height: 500px; margin: 100px; border: 1px solid black; border-radius: 2px;">
     <div class="display: flex; justify-content: center; align-items: center; height: 500px; margin: 100px; border: 1px solid black; border-radius: 2px;">
-      <form  class = "form-with-validation" style="display: flex; flex-direction: column; min-width: 50vw;" method="post">
+      <div style = "display: flex-container; justify-content: left; align-items: left; padding-top: 50px;">
+        <form  class = "form-with-validation" style="display: flex; flex-direction: column; min-width: 50vw;" method="post">
           {% csrf_token %}
           <label for="{{ form.username.id_for_label }}">Email:</label>
           {{ form.username }}
@@ -34,9 +35,11 @@
           {% endfor %}
           {% endif %}
 
-        <div style="display: flex-container; justify-content: left; align-items: left; padding-top: 50px;">
+        <div style="padding-top: 50px;">
             <button>Login</button>
-            <button>Forgot Password</button>
+            <button>
+              <a  href="{% url 'password_recovery' %}" style="text-decoration: none; color: black;">Forgot Password</a>
+            </button>
         </div>
       </form>
     </div>

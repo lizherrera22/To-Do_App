@@ -2,7 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponse
 from django.contrib import messages
 from .models import Todo
-from .forms import TodoForm, CustomAuthenticationForm, CustomUserCreationForm
+from .forms import TodoForm, CustomAuthenticationForm, CustomUserCreationForm, PasswordRecoveryForm
 from django.template import loader
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.contrib.auth import authenticate, login, logout
@@ -46,6 +46,9 @@ def dashboard(request):
 def teams(request):
     return render(request,'todos/teams.html')
 
+def home(request):
+    return render(request, 'todos/navbar/navbar2.html')
+
 def register_view(request):
     if request.method == "POST":
         form = CustomUserCreationForm(data=request.POST)
@@ -66,10 +69,16 @@ def login_view(request):
     else:
         form = CustomAuthenticationForm()
     return render(request, "todos/user/login.html", {"form": form})
-  
+
 def logout_view(request):
     logout(request)
     return redirect("/")
+
+def password_recovery(request):
+    if request.method == "POST":
+        return redirect("/")
+    form = PasswordRecoveryForm()
+    return render(request, "todos/user/password_recovery.html", {"form": form})
 
 def landing(request):
     return render(request, "todos/landing/landing.html")

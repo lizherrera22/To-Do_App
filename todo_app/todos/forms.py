@@ -23,6 +23,11 @@ class TodoForm(forms.ModelForm):
         team, created = Team.objects.get_or_create(name=team_name)
         return team
 
+class PasswordRecoveryForm(forms.Form):
+    email = forms.EmailField(
+                widget=forms.EmailInput(attrs={'autofocus': True})
+            )
+
 class CustomUserCreationForm(UserCreationForm):
     email = forms.EmailField(required=True)
     class Meta:
