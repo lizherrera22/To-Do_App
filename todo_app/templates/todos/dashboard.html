@@ -5,6 +5,61 @@
 {% endblock %}
 
 {% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <body style="margin:0; padding:0; box-sizing:border-box; font-family:Arial, sans-serif; background:#f4f6f9; color:#000000;">
+</head>
+<body>
+    <header style="display:flex; justify-content:space-between; align-items:center; background:#2c3e50; color:white; padding:15px 20px;">
+        <div style="font-size:20px; font-weight:bold;">$Depaul To Do</div>
+        <nav style="display:flex;">
+            <a href="#" style="margin:0 10px; color:white;">Dashboard</a>
+            <a href="#" style="margin:0 10px; color:white;">Todos</a>
+            <a href="#" style="margin:0 10px; color:white;">Teams</a>
+            <a href="#" style="margin:0 10px; color:white;">About</a>
+        </nav>
+        <div style="font-size:14px;">{{ user.email }}</div>
+    </header>
+
+    <main style="padding:20px;">
+
+        <div style="text-align:center; padding:50px; background:white; border-radius:8px; box-shadow:0 2px 5px rgba(0,0,0,0.1); margin-bottom:20px;">
+            <p>No ToDo's</p>
+            <button style="margin-top:15px; padding:10px 20px; background:#3498db; border:none; color:white; cursor:pointer; border-radius:5px;">
+                Create ToDo
+            </button>
+        </div>
+
+        <div style="background:white; padding:15px; margin-bottom:15px; border-radius:8px; box-shadow:0 2px 5px rgba(0,0,0,0.1);">
+            <h3 style="margin-bottom:8px;">Sample Task</h3>
+            <p style="margin-bottom:10px;">This is a description of the task.</p>
+            <div>
+                <button style="margin-right:8px; padding:6px 12px; border:none; cursor:pointer; border-radius:4px; font-size:14px; background:#2ecc71; color:white;">Start</button>
+                <button style="margin-right:8px; padding:6px 12px; border:none; cursor:pointer; border-radius:4px; font-size:14px; background:#f39c12; color:white;">Pause</button>
+                <button style="margin-right:8px; padding:6px 12px; border:none; cursor:pointer; border-radius:4px; font-size:14px; background:#27ae60; color:white;">Resume</button>
+                <button style="margin-right:8px; padding:6px 12px; border:none; cursor:pointer; border-radius:4px; font-size:14px; background:#e74c3c; color:white;">Stop</button>
+                <button style="margin-right:8px; padding:6px 12px; border:none; cursor:pointer; border-radius:4px; font-size:14px; background:#498feb; color:white;">Edit</button>
+                <button style="margin-right:8px; padding:6px 12px; border:none; cursor:pointer; border-radius:4px; font-size:14px; background:#e74c3c; color:white;">Delete</button>
+            </div>
+            <div style="margin-top:8px; font-size:14px; color:#555;">Timer: 00:00</div>
+        </div>
+
+    <div style="margin-top:30px; display:flex; justify-content:center; align-items:center;">
+      <div style="background:white; padding:20px; border-radius:8px; width:300px; text-align:center; box-shadow:0 2px 5px rgba(0,0,0,0.1);">
+        <p>Are you sure you wish to delete this item?</p>
+        <div>
+          <button style="margin:10px; padding:8px 15px; border:none; border-radius:5px; cursor:pointer; background:#95a5a6; color:white;">Cancel</button>
+          <button style="margin:10px; padding:8px 15px; border:none; border-radius:5px; cursor:pointer; background:#e74c3c; color:white;">Delete</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</body>
+</html>
+    
 <h2>Dashboard</h2>
 
 <p>Welcome to your dashboard. Here you will find overview of your tasks and activities</p>
