@@ -74,3 +74,5 @@ def logout_view(request):
 def landing(request):
     return render(request, "todos/landing/landing.html")
 
+def about(request):
+    return render(request, "todos/about/about.html")
