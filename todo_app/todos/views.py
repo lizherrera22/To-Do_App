@@ -2,7 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponse
 from django.contrib import messages
 from .models import Todo
-from .forms import TodoForm, CustomAuthenticationForm, CustomUserCreationForm, PasswordRecoveryForm
+from .forms import TodoForm, CustomAuthenticationForm, CustomUserCreationForm, PasswordRecoveryForm, TeamForm
 from django.template import loader
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.contrib.auth import authenticate, login, logout
@@ -76,6 +76,17 @@ def password_recovery(request):
         return redirect("/")
     form = PasswordRecoveryForm()
     return render(request, "todos/user/password_recovery.html", {"form": form})
+
+def create_team(request):
+    if request.method == 'POST':
+        form = TeamForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request,'Team created.')
+            return redirect('/')
+    else:
+        form = TeamForm()
+    return render(request,'todos/teams/create_team.html', {'form': form})
 
 def landing(request):
     return render(request, "todos/landing/landing.html")

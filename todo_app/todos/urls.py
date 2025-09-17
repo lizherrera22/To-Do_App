@@ -6,6 +6,7 @@ urlpatterns = [
     path('todos/', views.todos_list, name='todos_list'),
     path('todos/new/', views.create_todo, name='todo_create'),
     path('todos/<int:pk>/edit/', views.edit_todo, name='todo_edit'),
+    path('teams/new', views.create_team, name="create_team"),
     path('dashboard/', views.dashboard, name='dashboard'),
     path('teams/', views.teams, name='teams'),
     path('register/', views.register_view, name="register"),
