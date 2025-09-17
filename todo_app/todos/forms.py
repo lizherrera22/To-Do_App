@@ -1,5 +1,5 @@
 from django import forms
-from .models import Todo, Team
+from .models import Todo, Team, TeamMember
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth import authenticate, get_user_model
 from django.contrib.auth.models import User
@@ -62,4 +62,26 @@ class CustomAuthenticationForm(AuthenticationForm):
                 required=True, 
                 widget=forms.EmailInput(attrs={'autofocus': True})
             )
+
+class AddMemberForm(forms.Form):
+    member_name = forms.CharField(max_length=100, required=True)
+   
+    team = None
+
+    def clean_member_name(self):
+       name = (self.cleaned_data.get('member_name') or '').strip()
+       if not name:
+           raise forms.ValidationError('Please enter team member name.')
+       if self.team and self.team.members.filter(full_name=name).exists():
+           raise forms.ValidationError('That team member already exists.')
+       return name
+    
+    def save(self, commit=True):
+        if not self.team:
+            raise ValueError("You must set team before calling save.")
+        member = TeamMember(team=self.team, full_name=self.cleaned_data['member_name'].strip())
+        if commit:
+            member.save()
+        return member
+
     

@@ -1,8 +1,8 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponse
 from django.contrib import messages
-from .models import Todo
-from .forms import TodoForm, CustomAuthenticationForm, CustomUserCreationForm, PasswordRecoveryForm, TeamForm
+from .models import Todo, Team, TeamMember
+from .forms import TodoForm, CustomAuthenticationForm, CustomUserCreationForm, PasswordRecoveryForm, TeamForm, AddMemberForm
 from django.template import loader
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.contrib.auth import authenticate, login, logout
@@ -81,9 +81,9 @@ def create_team(request):
     if request.method == 'POST':
         form = TeamForm(request.POST)
         if form.is_valid():
-            form.save()
+            team = form.save()
             messages.success(request,'Team created.')
-            return redirect('/')
+            return redirect('team_detail', id=team.id)
     else:
         form = TeamForm()
     return render(request,'todos/teams/create_team.html', {'form': form})
@@ -93,3 +93,49 @@ def landing(request):
 
 def about(request):
     return render(request, "todos/about/about.html")
+
+def team_detail(request, id):
+    team = get_object_or_404(Team.objects.prefetch_related('members'), pk=id)
+    form = TeamForm(instance=team)
+    add_form = AddMemberForm()
+    members = team.members.all()
+    return render(request, 'todos/team_detail.html', {'team': team, 'form':form, 
+            'add_form':add_form, 'members':members})
+
+def add_member(request, id):
+    team = get_object_or_404(Team, pk=id)
+    if request.method == "POST":
+        form = AddMemberForm(request.POST)
+        form.team=team
+        if form.is_valid():
+            form.save()
+            return redirect('team_detail', id=team.id)
+        else:
+            team_form = TeamForm(instance=team)
+            members = team.members.all()
+            return render(request, 'todos/team_detail.html', {
+                'team':team, 'form':team_form, 'add_form':form, 'members':members,
+            })
+    return redirect('team_detail', id=team.id)
+
+def update_team(request, id):
+    team = get_object_or_404(Team, pk=id)
+    if request.method == 'POST':
+        form = TeamForm(request.POST, instance=team)
+        add_form = AddMemberForm()
+        if form.is_valid():
+            form.save()
+            return redirect('team_detail', id=team.id)
+        else:
+            members = team.members.all()
+            messages.error(request, 'Please fix the errors shown.')
+            return render(request, 'todos/team_detail.html', {
+                'team':team, 'form':form, 'add_form':add_form, 'members':members,
+            })
+    return redirect('team_detail', id=team.id)
+
+def cancel_update(request):
+    return redirect('landing')
+
+
+
