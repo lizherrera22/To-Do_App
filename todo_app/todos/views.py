@@ -6,18 +6,22 @@ from .forms import TodoForm, CustomAuthenticationForm, CustomUserCreationForm, P
 from django.template import loader
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required
 
 def ping(request):
     return HttpResponse("pong")
 
+@login_required
 def todos_list(request):
     items = Todo.objects.all()
     return render(request,'todos/list.html', {'todos': items})
 
+@login_required
 def dashboard_todos(request):
     items = Todo.objects.all()
     return render(request,'todos/dashboard.html', {'todos': items})
 
+@login_required
 def create_todo(request):
     if request.method == 'POST':
         form = TodoForm(request.POST)
@@ -29,6 +33,7 @@ def create_todo(request):
         form = TodoForm()
     return render(request,'todos/form.html', {'form': form, 'page_title': 'Create ToDo'})
 
+@login_required
 def edit_todo(request, pk):
     todo = get_object_or_404(Todo, pk=pk)
     if request.method == 'POST':
@@ -41,9 +46,11 @@ def edit_todo(request, pk):
         form = TodoForm(instance=todo)
     return render(request,'todos/form.html', {'form': form, 'page_title': 'Edit ToDo'})
 
+@login_required
 def dashboard(request):
     return render(request,'todos/dashboard.html')
 
+@login_required
 def teams(request):
     return render(request,'todos/teams.html')
 
@@ -81,6 +88,7 @@ def password_recovery(request):
     form = PasswordRecoveryForm()
     return render(request, "todos/user/password_recovery.html", {"form": form})
 
+@login_required
 def create_team(request):
     if request.method == 'POST':
         form = TeamForm(request.POST)
@@ -98,6 +106,7 @@ def landing(request):
 def about(request):
     return render(request, "todos/about/about.html")
 
+@login_required
 def team_detail(request, id):
     team = get_object_or_404(Team.objects.prefetch_related('members'), pk=id)
     form = TeamForm(instance=team)
@@ -106,6 +115,7 @@ def team_detail(request, id):
     return render(request, 'todos/team_detail.html', {'team': team, 'form':form, 
             'add_form':add_form, 'members':members})
 
+@login_required
 def add_member(request, id):
     team = get_object_or_404(Team, pk=id)
     if request.method == "POST":
@@ -122,6 +132,7 @@ def add_member(request, id):
             })
     return redirect('team_detail', id=team.id)
 
+@login_required
 def update_team(request, id):
     team = get_object_or_404(Team, pk=id)
     if request.method == 'POST':
@@ -138,6 +149,7 @@ def update_team(request, id):
             })
     return redirect('team_detail', id=team.id)
 
+@login_required
 def cancel_update(request):
     return redirect('landing')
 
