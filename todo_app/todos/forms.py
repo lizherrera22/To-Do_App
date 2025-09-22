@@ -1,81 +1,92 @@
 from django import forms
 from .models import Todo, Team, TeamMember
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
-from django.contrib.auth import authenticate, get_user_model
+from django.contrib.auth import get_user_model
 from django.contrib.auth.models import User
+
 
 class DateInput(forms.DateInput):
     input_type = 'date'
 
+
 class TodoForm(forms.ModelForm):
-    team = forms.CharField(label="Team", required = True)
+    # Simple dropdown of existing teams
+    team = forms.ModelChoiceField(
+        queryset=Team.objects.order_by('name'),
+        required=False,
+        empty_label="(No team)",
+        widget=forms.Select(attrs={'class': 'form-control'})
+    )
+
     class Meta:
         model = Todo
         fields = ['title', 'description', 'due_date', 'category', 'team']
         widgets = {
-            'title': forms.TextInput(attrs={'placeholder':'title', 'class':'form-control', 'required':True}),
-            'description': forms.Textarea(attrs={'placeholder':'description', 'class':'form-control', 'rows':3}),
-            'due_date': DateInput(attrs={'class':'form-control', 'required':True}),
-            'category': forms.TextInput(attrs={'placeholder':'category', 'class':'form-control'}),
+            'title': forms.TextInput(attrs={'placeholder': 'title', 'class': 'form-control', 'required': True}),
+            'description': forms.Textarea(attrs={'placeholder': 'description', 'class': 'form-control', 'rows': 3}),
+            'due_date': DateInput(attrs={'class': 'form-control', 'required': True}),
+            'category': forms.TextInput(attrs={'placeholder': 'category', 'class': 'form-control'}),
         }
-    def clean_team(self):
-        team_name = self.cleaned_data['team']
-        team, created = Team.objects.get_or_create(name=team_name)
-        return team
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # preselect the current team when editing
+        if self.instance and self.instance.pk and getattr(self.instance, 'team', None):
+            self.fields['team'].initial = self.instance.team
+
 
 class TeamForm(forms.ModelForm):
     class Meta:
         model = Team
         fields = ['name', 'description']
         widgets = {
-            'name': forms.TextInput(attrs={'placeholder':'name', 'required':True, 'style':'width: 50vh;'}),
-            'description': forms.Textarea(attrs={'placeholder':'description', 'rows':3, 'required': True}),
+            'name': forms.TextInput(attrs={'placeholder': 'name', 'required': True, 'style': 'width: 50vh;'}),
+            'description': forms.Textarea(attrs={'placeholder': 'description', 'rows': 3, 'required': True}),
         }
-    
+
+
 class PasswordRecoveryForm(forms.Form):
-    email = forms.EmailField(
-                widget=forms.EmailInput(attrs={'autofocus': True})
-            )
+    email = forms.EmailField(widget=forms.EmailInput(attrs={'autofocus': True}))
+
 
 class CustomUserCreationForm(UserCreationForm):
     email = forms.EmailField(required=True)
+
     class Meta:
         model = User
         fields = ('email', 'password1', 'password2')
 
     def save(self, commit=True):
-        user = super(CustomUserCreationForm, self).save(commit=False)
-        user.username = self.cleaned_data['email'] 
+        user = super().save(commit=False)
+        user.username = self.cleaned_data['email']
         user.email = self.cleaned_data['email']
         if commit:
             user.save()
         return user
-    
+
     def clean_email(self):
         email = self.cleaned_data.get('email')
         if get_user_model().objects.filter(email=email).exists():
             raise forms.ValidationError("A user with that email already exists.")
         return email
 
+
 class CustomAuthenticationForm(AuthenticationForm):
-    username = forms.EmailField(
-                required=True, 
-                widget=forms.EmailInput(attrs={'autofocus': True})
-            )
+    username = forms.EmailField(required=True, widget=forms.EmailInput(attrs={'autofocus': True}))
+
 
 class AddMemberForm(forms.Form):
     member_name = forms.CharField(max_length=100, required=True)
-   
     team = None
 
     def clean_member_name(self):
-       name = (self.cleaned_data.get('member_name') or '').strip()
-       if not name:
-           raise forms.ValidationError('Please enter team member name.')
-       if self.team and self.team.members.filter(full_name=name).exists():
-           raise forms.ValidationError('That team member already exists.')
-       return name
-    
+        name = (self.cleaned_data.get('member_name') or '').strip()
+        if not name:
+            raise forms.ValidationError('Please enter team member name.')
+        if self.team and self.team.members.filter(full_name=name).exists():
+            raise forms.ValidationError('That team member already exists.')
+        return name
+
     def save(self, commit=True):
         if not self.team:
             raise ValueError("You must set team before calling save.")
@@ -83,5 +94,3 @@ class AddMemberForm(forms.Form):
         if commit:
             member.save()
         return member
-
-    
