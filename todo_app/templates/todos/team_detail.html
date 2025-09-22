@@ -30,17 +30,18 @@ margin-left: 100px; margin-right:100px; border: 1px solid black; border-radius: 
         {% csrf_token %}
         <div class="col-8 col-md-9">
             <label>Add team member:</label>
-            <div class="d-flex">
+            <div class="d-flex" style="display:flex; align-items: center; gap:10px; max-width: 400px;">
             {{ add_form.member_name }}
+            <button type="submit" name="add_member" style="margin-left:12px;">Add</button>
+            </div>
         {% if add_form.member_name.errors %}
         {% for error in add_form.member_name.errors %}
-            <p>{{ error }}></p>
+            <p style="margin-top:5px;">{{ error }}</p>
         {% endfor %}
         {% endif %}
-        <div class="col-4 col-md-3">
+       <!---- <div class="col-4 col-md-3">
             <button type="submit" name="add_member" style="margin-left:12px;">Add</button>
-        </div>
-            </div>
+        </div> -->
         </div>
     </form>
 
