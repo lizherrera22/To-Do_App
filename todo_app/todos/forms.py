@@ -9,8 +9,7 @@ class DateInput(forms.DateInput):
     input_type = 'date'
 
 
-class TodoForm(forms.ModelForm):
-    
+class TodoForm(forms.ModelForm):    
     team = forms.ModelChoiceField(
         queryset=Team.objects.order_by('name'),
         required=False,
@@ -40,22 +39,26 @@ class TeamForm(forms.ModelForm):
         model = Team
         fields = ['name', 'description']
         widgets = {
-            'name': forms.TextInput(attrs={'placeholder': 'name', 'required': True, 'style': 'width: 50vh;'}),
-            'description': forms.Textarea(attrs={'placeholder': 'description', 'rows': 3, 'required': True}),
+            'name': forms.TextInput(attrs={'class': 'form-control','placeholder':'name', 'required':True}),
+            'description': forms.Textarea(attrs={'class': 'form-control', 'placeholder':'description', 'rows':3, 'required': True}),
         }
 
 
 class PasswordRecoveryForm(forms.Form):
-    email = forms.EmailField(widget=forms.EmailInput(attrs={'autofocus': True}))
 
+    email = forms.EmailField(
+                widget=forms.EmailInput(attrs={'class': 'form-control', 'autofocus': True})
+            )
 
 class CustomUserCreationForm(UserCreationForm):
-    email = forms.EmailField(required=True)
-
+    email = forms.EmailField(required=True, widget=forms.TextInput(attrs={'class':'form-control'}))
+    password1 = forms.CharField(widget=forms.PasswordInput(attrs={'class': 'form-control'}))
+    password2 = forms.CharField(widget=forms.PasswordInput(attrs={'class': 'form-control'}))
+    
     class Meta:
         model = User
         fields = ('email', 'password1', 'password2')
-
+        
     def save(self, commit=True):
         user = super().save(commit=False)
         user.username = self.cleaned_data['email']
@@ -72,11 +75,16 @@ class CustomUserCreationForm(UserCreationForm):
 
 
 class CustomAuthenticationForm(AuthenticationForm):
-    username = forms.EmailField(required=True, widget=forms.EmailInput(attrs={'autofocus': True}))
 
+    username = forms.EmailField(
+                required=True, 
+                widget=forms.EmailInput(attrs={'class':'form-control', 'autofocus': True})
+            )
+    password = forms.CharField(widget=forms.PasswordInput(attrs={'class': 'form-control'}))
 
 class AddMemberForm(forms.Form):
-    member_name = forms.CharField(max_length=100, required=True)
+    member_name = forms.CharField(max_length=100, required=True, widget=forms.TextInput(attrs={'class':'form-control'}))
+   
     team = None
 
     def clean_member_name(self):
