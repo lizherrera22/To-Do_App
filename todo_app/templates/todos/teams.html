@@ -5,9 +5,24 @@
 {% endblock %}
 
 {% block content %}
+<div class="container py-4" style="max-width: 900px;">
+  <h1 class="mb-3">Teams</h1>
 
-<h2>Teams</h2>
+  <p class="mb-3">
+    <a href="{% url 'create_team' %}" class="btn btn-primary">Create Team</a>
+  </p>
 
-<p>Team.</p>
-    
+  <ul class="list-group">
+    {% for team in teams %}
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        <div>
+          <a href="{% url 'team_detail' team.id %}" class="fw-bold">{{ team.name }}</a>
+          {% if team.description %}<div class="text-muted small">{{ team.description }}</div>{% endif %}
+        </div>
+      </li>
+    {% empty %}
+      <li class="list-group-item">No teams yet.</li>
+    {% endfor %}
+  </ul>
+</div>
 {% endblock %}

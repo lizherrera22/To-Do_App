@@ -1,22 +1,42 @@
 {% extends "todos/base.html" %}
 
-
 {% block nav %}
 {% include "todos/navbar/navbar.html" %}
 {% endblock %}
 
 {% block content %}
-<div style="display: flex; justify-content: center; align-items: center; height: 500px; margin: 100px; border: 1px solid black; border-radius: 2px;">
-    <div style="display: flex-container; justify-content: left; align-items: left; margin: 20px ">
-            <h2>{% if form.instance.pk %}Edit ToDo{% else %}New ToDo{% endif %}</h2>
-    </div>
-    <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <div style="margin-top: 10px;">
-            <button type="submit" class="btn btn-success">Save</button>
-                <a href="{% url 'todos_list' %}" class="btn btn-danger" style = "margin-left: 10px;">Cancel</a>
-            </div>
+
+<div style="display: flex; justify-content: center; align-items: stretch; min-height: 500px; margin: 60px auto; border: 1px solid black; border-radius: 2px; max-width: 900px;">
+
+  <!-- Left heading -->
+  <div style="flex: 1; display: flex; justify-content: center; align-items: center; border-right: 1px solid #ccc; padding: 20px;">
+    <h2>{% if form.instance.pk %}Edit ToDo{% else %}New ToDo{% endif %}</h2>
+  </div>
+
+  <!-- Right form -->
+  <div style="flex: 2; padding: 24px;">
+    <form method="post" style="width: 100%;">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <div style="margin-top: 10px;">
+        <button type="submit" class="btn btn-success">
+          {% if form.instance.pk %}Update{% else %}Save{% endif %}
+        </button>
+        <a href="{% url 'todos_list' %}" class="btn btn-danger" style="margin-left: 10px;">Cancel</a>
+      </div>
     </form>
+
+    {% if form.instance.pk %}
+    <!-- Delete button only on edit -->
+    <form method="post" action="{% url 'todo_delete' form.instance.pk %}" style="margin-top: 15px;">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-outline-danger"
+              onclick="return confirm('Delete this ToDo? This cannot be undone.');">
+        Delete
+      </button>
+    </form>
+    {% endif %}
+  </div>
+
 </div>
 {% endblock %}

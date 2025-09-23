@@ -1,6 +1,5 @@
 {% extends "todos/base.html" %}
 
-
 {% block nav %}
 {% include "todos/navbar/navbar.html" %}
 {% endblock %}
@@ -55,40 +54,26 @@ margin-left: 100px; margin-right:100px; border: 1px solid black; border-radius: 
         <p>
             <label class="form-label">Name:</label>
             {{ form.name }}
-            {% if form.name.errors %}
-            {% for error in form.name.errors %}
-                <p> {{ error }} </p>
-            {% endfor %}
-            {% endif %}
         </p>
-
         <p>
             <label class="form-label">Description:</label>
             {{ form.description }}
-            {% if form.description.errors %}
-            {% for error in form.description.errors %}
-                <p> {{ error }} </p>
-            {% endfor %}
-            {% endif %}
         </p>
 
-        {% if form.non_field_errors %}
-        {% for error in form.non_field_errors %}
-            <p> {{ error }} </p>
-        {% endfor %}
-        {% endif %}
-
         <div class="mb-3 d-flex gap-2">
-      <!---  {{ form.as_p }} -->
         <button type="submit" class="btn btn-success" name="update_team">Update</button>
         <button type="submit" class="btn btn-danger" formaction="{% url 'teams' %}">Cancel</button>
     </form>
 
-    <!-- <form method="post" action="{% url 'cancel_update' %}">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit">Cancel</button>
-    </form> -->
+    <!-- Delete button -->
+    <form method="post" action="{% url 'team_delete' team.id %}" class="mt-3">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger"
+              onclick="return confirm('Delete this team? This cannot be undone.');">
+        Delete
+      </button>
+    </form>
+
         </div>
     </div>
 </div>

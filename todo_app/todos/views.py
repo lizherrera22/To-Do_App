@@ -6,6 +6,7 @@ from .forms import TodoForm, CustomAuthenticationForm, CustomUserCreationForm, P
 from django.template import loader
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.contrib.auth import authenticate, login, logout
+from django.views.decorators.http import require_POST
 from django.contrib.auth.decorators import login_required
 
 def ping(request):
@@ -52,7 +53,9 @@ def dashboard(request):
 
 @login_required
 def teams(request):
-    return render(request,'todos/teams.html')
+    teams_qs = Team.objects.filter(owner=request.user).order_by('name')
+    return render(request, 'todos/teams.html', {'teams': teams_qs})
+
 
 def home(request):
     return render(request, 'todos/navbar/navbar2.html')
@@ -93,12 +96,15 @@ def create_team(request):
     if request.method == 'POST':
         form = TeamForm(request.POST)
         if form.is_valid():
-            team = form.save()
-            messages.success(request,'Team created.')
+            team = form.save(commit=False)
+            team.owner = request.user   # tie the team to the logged in user
+            team.save()
+            messages.success(request, 'Team created.')
             return redirect('team_detail', id=team.id)
     else:
         form = TeamForm()
-    return render(request,'todos/teams/create_team.html', {'form': form})
+    return render(request, 'todos/teams/create_team.html', {'form': form})
+
 
 def landing(request):
     return render(request, "todos/landing/landing.html")
@@ -108,30 +114,40 @@ def about(request):
 
 @login_required
 def team_detail(request, id):
-    team = get_object_or_404(Team.objects.prefetch_related('members'), pk=id)
+    team = get_object_or_404(Team.objects.prefetch_related('members'), pk=id, owner=request.user)
     form = TeamForm(instance=team)
     add_form = AddMemberForm()
     members = team.members.all()
-    return render(request, 'todos/team_detail.html', {'team': team, 'form':form, 
-            'add_form':add_form, 'members':members})
+    return render(request, 'todos/team_detail.html', {
+        'team': team,
+        'form': form,
+        'add_form': add_form,
+        'members': members
+    })
+
 
 @login_required
 def add_member(request, id):
     team = get_object_or_404(Team, pk=id)
     if request.method == "POST":
         form = AddMemberForm(request.POST)
-        form.team=team
+        form.team = team  
         if form.is_valid():
-            form.save()
+            form.save()  
+            messages.success(request, 'Member added.')
             return redirect('team_detail', id=team.id)
         else:
             team_form = TeamForm(instance=team)
             members = team.members.all()
             return render(request, 'todos/team_detail.html', {
-                'team':team, 'form':team_form, 'add_form':form, 'members':members,
+                'team': team,
+                'form': team_form,
+                'add_form': form,  
+                'members': members,
             })
     return redirect('team_detail', id=team.id)
 
+  
 @login_required
 def update_team(request, id):
     team = get_object_or_404(Team, pk=id)
@@ -140,18 +156,28 @@ def update_team(request, id):
         add_form = AddMemberForm()
         if form.is_valid():
             form.save()
-            return redirect('team_detail', id=team.id)
+            return redirect('teams')
         else:
             members = team.members.all()
             messages.error(request, 'Please fix the errors shown.')
             return render(request, 'todos/team_detail.html', {
-                'team':team, 'form':form, 'add_form':add_form, 'members':members,
+                'team': team, 'form': form, 'add_form': add_form, 'members': members,
             })
     return redirect('team_detail', id=team.id)
+
+@require_POST
+def delete_team(request, id):
+    team = get_object_or_404(Team, pk=id)
+    team.delete()
+    messages.success(request, 'Team deleted.')
+    return redirect('teams')
+@require_POST
+def todo_delete(request, pk):
+    todo = get_object_or_404(Todo, pk=pk)
+    todo.delete()
+    messages.success(request, 'ToDo deleted.')
+    return redirect('todos_list')
 
 @login_required
 def cancel_update(request):
     return redirect('landing')
-
-
-
