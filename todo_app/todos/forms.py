@@ -10,7 +10,7 @@ class DateInput(forms.DateInput):
 
 
 class TodoForm(forms.ModelForm):
-    # Simple dropdown of existing teams
+    
     team = forms.ModelChoiceField(
         queryset=Team.objects.order_by('name'),
         required=False,
@@ -20,7 +20,7 @@ class TodoForm(forms.ModelForm):
 
     class Meta:
         model = Todo
-        fields = ['title', 'description', 'due_date', 'category', 'team']
+        fields = ['title', 'description', 'due_date', 'team']
         widgets = {
             'title': forms.TextInput(attrs={'placeholder': 'title', 'class': 'form-control', 'required': True}),
             'description': forms.Textarea(attrs={'placeholder': 'description', 'class': 'form-control', 'rows': 3}),
@@ -30,7 +30,7 @@ class TodoForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # preselect the current team when editing
+       
         if self.instance and self.instance.pk and getattr(self.instance, 'team', None):
             self.fields['team'].initial = self.instance.team
 

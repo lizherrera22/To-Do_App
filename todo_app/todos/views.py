@@ -46,8 +46,9 @@ def dashboard(request):
     return render(request,'todos/dashboard.html')
 
 def teams(request):
-    teams_qs = Team.objects.order_by('name')
-    return render(request,'todos/teams.html', {'teams': teams_qs})
+    teams_qs = Team.objects.filter(owner=request.user).order_by('name')
+    return render(request, 'todos/teams.html', {'teams': teams_qs})
+
 
 def home(request):
     return render(request, 'todos/navbar/navbar2.html')
@@ -87,12 +88,15 @@ def create_team(request):
     if request.method == 'POST':
         form = TeamForm(request.POST)
         if form.is_valid():
-            team = form.save()
-            messages.success(request,'Team created.')
+            team = form.save(commit=False)
+            team.owner = request.user   # tie the team to the logged in user
+            team.save()
+            messages.success(request, 'Team created.')
             return redirect('team_detail', id=team.id)
     else:
         form = TeamForm()
-    return render(request,'todos/teams/create_team.html', {'form': form})
+    return render(request, 'todos/teams/create_team.html', {'form': form})
+
 
 def landing(request):
     return render(request, "todos/landing/landing.html")
@@ -101,7 +105,7 @@ def about(request):
     return render(request, "todos/about/about.html")
 
 def team_detail(request, id):
-    team = get_object_or_404(Team.objects.prefetch_related('members'), pk=id)
+    team = get_object_or_404(Team.objects.prefetch_related('members'), pk=id, owner=request.user)
     form = TeamForm(instance=team)
     add_form = AddMemberForm()
     members = team.members.all()
@@ -115,9 +119,9 @@ def add_member(request, id):
     team = get_object_or_404(Team, pk=id)
     if request.method == "POST":
         form = AddMemberForm(request.POST)
-        form.team = team  # <-- IMPORTANT: set the team on the form
+        form.team = team  
         if form.is_valid():
-            form.save()  # uses form.team inside AddMemberForm.save()
+            form.save()  
             messages.success(request, 'Member added.')
             return redirect('team_detail', id=team.id)
         else:
