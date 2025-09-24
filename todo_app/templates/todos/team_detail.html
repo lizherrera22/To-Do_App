@@ -14,10 +14,13 @@ margin-left: 100px; margin-right:100px; border: 1px solid black; border-radius: 
     <h1 class="mb-2" style="text-align: center;"> Team Name: {{ team.name }}</h1>
     <p style="text-align: center;"> {{ team.description }} </p>
 
-<div class="row g-4">
-    <div class="col-lg-6">
+
+<div class="row g-4 flex-column">
+    <div class="col-12">
         <h3 class="h5 mb-3">Team Members</h3>
-        <ul class="list-group mb-3">
+
+        <div class="mx-auto" style="max-width: 560px;">
+            <ul class="list-group mb-3">
             {% for m in members %}
                 <li class="list-group-item"> {{ m.full_name }}</li>
             {% empty %}
@@ -25,56 +28,52 @@ margin-left: 100px; margin-right:100px; border: 1px solid black; border-radius: 
             {% endfor %}
         </ul>
 
-    <form method="post" action="{% url 'add_member' team.id %}" class="row g-2">
+    <form method="post" action="{% url 'add_member' team.id %}" class="d-flex align-items-center gap-2">
         {% csrf_token %}
-        <div class="col-8 col-md-9">
-            <label>Add team member:</label>
-            <div class="d-flex" style="display:flex; align-items: center; gap:10px; max-width: 400px;">
+            <label class="mb-0">Add team member:</label>
             {{ add_form.member_name }}
             <button type="submit" name="add_member" style="margin-left:12px;">Add</button>
-            </div>
+    </form>
         {% if add_form.member_name.errors %}
         {% for error in add_form.member_name.errors %}
-            <p style="margin-top:5px;">{{ error }}</p>
+            <div class="text-danger small mt-1">{{ error }}</div>
         {% endfor %}
         {% endif %}
-       <!---- <div class="col-4 col-md-3">
-            <button type="submit" name="add_member" style="margin-left:12px;">Add</button>
-        </div> -->
         </div>
-    </form>
+    </div>
 
     <br>
-    <br>
 
-    <div class="col-lg-6">
+    <div class="col-12">
         <h3 class="h5 mb-3">Update Team</h3>
+        <div class="mx-auto" style="max-width: 560px;">
     <form method="post" action="{% url 'update_team' team.id %}">
         {% csrf_token %}
         <p>
             <label class="form-label">Name:</label>
             {{ form.name }}
         </p>
-        <p>
+        <div class="mb-3">
             <label class="form-label">Description:</label>
-            {{ form.description }}
-        </p>
+           <div class="w-200"> {{ form.description }} </div>
+        </div>
 
-        <div class="mb-3 d-flex gap-2">
-        <button type="submit" class="btn btn-success" name="update_team">Update</button>
-        <button type="submit" class="btn btn-danger" formaction="{% url 'teams' %}">Cancel</button>
+        <div class="d-flex align-items-center gap-2">
+        <button type="submit" class="btn btn-success flex-fill" name="update_team">Update</button>
+        <button type="submit" class="btn btn-secondary flex-fill" formaction="{% url 'teams' %}">Cancel</button>
+        </div>
     </form>
 
     <!-- Delete button -->
     <form method="post" action="{% url 'team_delete' team.id %}" class="mt-3">
       {% csrf_token %}
-      <button type="submit" class="btn btn-danger"
+      <br>
+      <button type="submit" class="btn btn-danger w-100"
               onclick="return confirm('Delete this team? This cannot be undone.');">
         Delete
       </button>
     </form>
-
-        </div>
+    </div>
     </div>
 </div>
 </div>
