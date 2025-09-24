@@ -6,23 +6,42 @@
 
 {% block content %}
 <div class="container py-4" style="max-width: 900px;">
-  <h1 class="mb-3">Teams</h1>
+  <div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="mb-3" style="align-items: center;">Teams</h1>
 
   <p class="mb-3">
     <a href="{% url 'create_team' %}" class="btn btn-primary">Create Team</a>
   </p>
+  </div>
 
-  <ul class="list-group">
+{% if teams %}
+  <div class="row row-cols-lg-4 g-4">
     {% for team in teams %}
-      <li class="list-group-item d-flex justify-content-between align-items-center">
-        <div>
-          <a href="{% url 'team_detail' team.id %}" class="fw-bold">{{ team.name }}</a>
-          {% if team.description %}<div class="text-muted small">{{ team.description }}</div>{% endif %}
+    <div class="col">
+      <div class="card h-100 d-flex flex-column">
+        <div class="card-header bg-secondary text-white">
+          <a href="{% url 'team_detail' team.id %}" class="fw-bold text-white">{{ team.name }}</a>
+          </div>
+          <div class="card-body flex-grow">
+          {% if team.description %}
+          <p class="card-text text-muted small mb-2">{{ team.description }}</p>
+          {% endif %}
+
+          <h6 class="card-subtitle mb-2">Members</h6>
+          <ul class="list-unstyled small mb-0" style="overflow: auto;">
+            {% for m in team.members.all %}
+            <li> {{ m.full_name }} </li>
+            {% empty %}
+            <li class="text-muted">No Members Yet</li>
+            {% endfor %}
+          </ul>
         </div>
-      </li>
-    {% empty %}
+      </div>
+      </div>
+      {% endfor %}
+      </div>
+      {% else %}
       <li class="list-group-item">No teams yet.</li>
-    {% endfor %}
-  </ul>
+    {% endif %}
 </div>
 {% endblock %}
