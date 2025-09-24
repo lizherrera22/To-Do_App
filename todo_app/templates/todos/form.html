@@ -25,17 +25,6 @@
         <a href="{% url 'dashboard' %}" class="btn btn-danger" style="margin-left: 10px;">Cancel</a>
       </div>
     </form>
-
-    {% if form.instance.pk %}
-    <!-- Delete button only on edit -->
-    <form method="post" action="{% url 'todo_delete' form.instance.pk %}" style="margin-top: 15px;">
-      {% csrf_token %}
-      <button type="submit" class="btn btn-outline-danger"
-              onclick="return confirm('Delete this ToDo? This cannot be undone.');">
-        Delete
-      </button>
-    </form>
-    {% endif %}
   </div>
 
 </div>

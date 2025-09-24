@@ -42,7 +42,7 @@ def edit_todo(request, pk):
         if form.is_valid():
             form.save()
             messages.success(request,'ToDo updated.')
-            return redirect('todos_list')
+            return redirect('dashboard')
     else:
         form = TodoForm(instance=todo)
     return render(request,'todos/form.html', {'form': form, 'page_title': 'Edit ToDo'})
