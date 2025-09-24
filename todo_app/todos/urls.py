@@ -4,7 +4,6 @@ from . import views
 urlpatterns = [
     path('ping/', views.ping, name='ping'),
     path('todos/', views.todos_list, name='todos_list'),
-   #path('dashboard/', views.dashboard_todos, name='dashboard'),
     path('todos/new/', views.create_todo, name='todo_create'),
     path('todos/<int:pk>/edit/', views.edit_todo, name='todo_edit'),
     path('teams/new', views.create_team, name="create_team"),

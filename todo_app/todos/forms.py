@@ -28,8 +28,12 @@ class TodoForm(forms.ModelForm):
         }
 
     def __init__(self, *args, **kwargs):
+        user = kwargs.pop('user', None) # Extract the user from kwargs
         super().__init__(*args, **kwargs)
-       
+
+        if user:
+            self.fields['team'].queryset = Team.objects.filter(owner=user).order_by('name')
+
         if self.instance and self.instance.pk and getattr(self.instance, 'team', None):
             self.fields['team'].initial = self.instance.team
 

@@ -38,7 +38,7 @@ def create_todo(request):
 def edit_todo(request, pk):
     todo = get_object_or_404(Todo, pk=pk)
     if request.method == 'POST':
-        form = TodoForm(request.POST, instance=todo)
+        form = TodoForm(request.POST, instance=todo, user=request.user)
         if form.is_valid():
             form.save()
             messages.success(request,'ToDo updated.')
@@ -49,7 +49,7 @@ def edit_todo(request, pk):
 
 @login_required
 def dashboard(request):
-    entries = Todo.objects.exists()
+    entries = Todo.objects.filter(team__owner = request.user)
     if entries:
         items = Todo.objects.all()
     else:
@@ -178,7 +178,6 @@ def delete_team(request, id):
     return redirect('teams')
 @require_POST
 def todo_delete(request, pk):
-    print("idk")
     todo = get_object_or_404(Todo, pk=pk)
     todo.delete()
     messages.success(request, 'ToDo deleted.')
