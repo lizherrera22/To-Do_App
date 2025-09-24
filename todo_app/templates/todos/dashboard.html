@@ -5,25 +5,41 @@
 {% endblock %}
 
 {% block content %}
-    <main style="padding:20px;">
-        {% if todos is not empty %}
-            <div style="display: flex; justify-content: right; align-items: right; padding-right: 20vh;">
-                <button>
-                    <a  href="{% url 'todo_create' %}" style="text-decoration: none; color: black;">New Todo</a>
-                </button>
-            </div>
-            <div style="display: flex; justify-content: center; align-items: center; height: 500px; margin: 100px; border: 1px solid black; border-radius: 2px;">
-                <div class="display: flex; justify-content: center; align-items: center; height: 500px; margin: 100px; border: 1px solid black; border-radius: 2px;">
-                {% for todo in todos %}
-                        <li>
-                            {{ todo.title }} ({{ todo.due_date }}) 
-                            <a href="{% url 'todo_edit' todo.id %}">Edit</a>
-                        </li>
-                        
-                {% endfor %}
-                
+  {% if todos is not empty %}
+    <div class="d-flex flex-column align-items-center mt-4">
+      <div class="w-75 d-flex justify-content-end mb-3">
+        <a href="{% url 'todo_create' %}" class="btn btn-primary">New ToDo</a>
+      </div>
+
+      {% for todo in todos %}
+        <div class="card shadow-sm mb-4 w-75">
+          <div class="card-body d-flex flex-column">
+            {% if todo.is_running %}
+                  <small class="text-muted">{{ todo.elapsed_time }}</small>
+                {% endif %}
+                <h5 class="card-title">{{ todo.title }}</h5>
+                <p class="card-text">{{ todo.description }}</p>
+
+                <div class="d-flex justify-content-between mt-3">
+                  <div>
+        
+                  </div>
+                  <div style="display: flex; flex-direction: row;">
+                    <a href="{% url 'todo_edit' todo.id %}" class="btn btn-secondary me-2">Edit</a>
+                    <form method="post" action="{% url 'todo_delete' todo.id %}">
+                      {% csrf_token %}
+
+                      <button type="submit" class="btn btn-outline-danger"
+                    onclick="return confirm('Delete this ToDo? This cannot be undone.');">
+                        Delete
+                      </button>
+                    </form>
+                  </div>
                 </div>
+              </div>
             </div>
+            {% endfor %}
+          </div>
 
         {% else %}
         <div style="text-align:center; padding:50px; background:white; border-radius:8px; box-shadow:0 2px 5px rgba(0,0,0,0.1); margin-bottom:20px;">
@@ -34,8 +50,5 @@
         </div>
         {% endif %}
 
-
-
-  </main>
 
 {% endblock %}

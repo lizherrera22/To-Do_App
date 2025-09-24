@@ -49,7 +49,12 @@ def edit_todo(request, pk):
 
 @login_required
 def dashboard(request):
-    return render(request,'todos/dashboard.html')
+    entries = Todo.objects.exists()
+    if entries:
+        items = Todo.objects.all()
+    else:
+        items = None
+    return render(request,'todos/dashboard.html', {"todos": items})
 
 @login_required
 def teams(request):
@@ -173,10 +178,11 @@ def delete_team(request, id):
     return redirect('teams')
 @require_POST
 def todo_delete(request, pk):
+    print("idk")
     todo = get_object_or_404(Todo, pk=pk)
     todo.delete()
     messages.success(request, 'ToDo deleted.')
-    return redirect('todos_list')
+    return redirect('dashboard')
 
 @login_required
 def cancel_update(request):
