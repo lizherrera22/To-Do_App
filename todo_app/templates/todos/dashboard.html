@@ -13,10 +13,14 @@
 
       {% for todo in todos %}
         <div class="card shadow-sm mb-4 w-75">
+          <div class="card-body d-flex flex-column bg-secondary rounded-top text-end text-light">
+            Team:   {{todo.team}}
+          </div>
           <div class="card-body d-flex flex-column">
             {% if todo.is_running %}
                   <small class="text-muted">{{ todo.elapsed_time }}</small>
                 {% endif %}
+                
                 <h5 class="card-title">{{ todo.title }}</h5>
                 <p class="card-text">{{ todo.description }}</p>
 
