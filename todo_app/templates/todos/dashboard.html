@@ -1,4 +1,5 @@
 {% extends "todos/base.html" %}
+{% load static %}
 
 {% block nav %}
 {% include "todos/navbar/navbar.html" %}
@@ -13,29 +14,41 @@
 
       {% for todo in todos %}
         <div class="card shadow-sm mb-4 w-75">
-          <div class="card-body d-flex flex-column bg-secondary rounded-top text-end text-light">
-            Team:   {{todo.team}}
-          </div>
-          <div class="card-body d-flex flex-column">
-            {% if todo.is_running %}
-                  <small class="text-muted">{{ todo.elapsed_time }}</small>
-                {% endif %}
-                
-                <h5 class="card-title">{{ todo.title }}</h5>
-                <p class="card-text">{{ todo.description }}</p>
+            <div class="card-body d-flex flex-row justify-content-between bg-secondary rounded-top text-light">
+              <div id="timer-{{ todo.id }}" class="text-start" style="visibility:hidden;">
+                0h 0m 0s
+              </div>
+              <div class="text-end">
+                Team: {{ todo.team }}
+              </div>
+            </div>
+          
+          <div class="card-body d-flex flex-column">      
+            <h5 class="card-title">{{ todo.title }}</h5>
+            <p class="card-text">{{ todo.description }}</p>
 
-                <div class="d-flex justify-content-between mt-3">
-                  <div>
-                    <a href="" class="btn btn-outline-danger me-2">Start</a>
-                    <a href="" class="btn btn-outline-warning me-2">Stop</a>
-                  </div>
+            <div class="d-flex justify-content-between mt-3">
+              <div>
+                <button class="btn btn-success me-2" id="start-{{ todo.id }}" onclick="startTimer({{ todo.id }})">
+                  Start
+                </button>
+                <button class="btn btn-outline-warning me-2" id="pause-{{ todo.id }}" style="display:none;" onclick="pauseTimer({{ todo.id }})">
+                  Pause
+                </button>
+                <button class="btn btn-outline-danger me-2" id="stop-{{ todo.id }}" style="display:none;" onclick="stopTimer({{ todo.id }})">
+                  Stop
+                </button>
+                <button class="btn btn-outline-success me-2" id="resume-{{ todo.id }}" style="display:none;" onclick="startTimer({{ todo.id }})">
+                  Resume
+                </button>
+              </div>
                   <div style="display: flex; flex-direction: row;">
                     <a href="{% url 'todo_edit' todo.id %}" class="btn btn-secondary me-2">Edit</a>
                     <form method="post" action="{% url 'todo_delete' todo.id %}">
                       {% csrf_token %}
 
                       <button type="submit" class="btn btn-outline-danger"
-                    onclick="return confirm('Delete this ToDo? This cannot be undone.');">
+                        onclick="return confirm('Delete this ToDo? This cannot be undone.');">
                         Delete
                       </button>
                     </form>
@@ -54,6 +67,5 @@
                 </button>
         </div>
         {% endif %}
-
-
+  <script src="{% static 'js/stopwatch.js' %}"></script>
 {% endblock %}
