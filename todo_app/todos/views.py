@@ -187,6 +187,7 @@ def delete_team(request, id):
     team.delete()
     messages.success(request, 'Team deleted.')
     return redirect('teams')
+
 @require_POST
 def todo_delete(request, pk):
     print("idk")
@@ -198,3 +199,5 @@ def todo_delete(request, pk):
 @login_required
 def cancel_update(request):
     return redirect('landing')
+
+

@@ -95,22 +95,25 @@ class CustomAuthenticationForm(AuthenticationForm):
     password = forms.CharField(widget=forms.PasswordInput(attrs={'class': 'form-control'}))
 
 class AddMemberForm(forms.Form):
-    member_name = forms.CharField(max_length=100, required=True, widget=forms.TextInput(attrs={'class':'form-control'}))
+    member_name = forms.EmailField(max_length=100, required=True, widget=forms.EmailInput(attrs={'class':'form-control'}))
    
     team = None
 
     def clean_member_name(self):
         name = (self.cleaned_data.get('member_name') or '').strip()
-        if not name:
-            raise forms.ValidationError('Please enter team member name.')
-        if self.team and self.team.members.filter(full_name=name).exists():
-            raise forms.ValidationError('That team member already exists.')
+        if not get_user_model().objects.filter(email=name).exists():
+            raise forms.ValidationError('User doesn\'t exists.')
+
+        if self.team and self.team.members.filter(email__email=name).exists():
+            raise forms.ValidationError('Member is already on team')
         return name
 
     def save(self, commit=True):
+        name = (self.cleaned_data.get('member_name') or '').strip()
+        user_email = get_user_model().objects.get(email=name)
         if not self.team:
             raise ValueError("You must set team before calling save.")
-        member = TeamMember(team=self.team, full_name=self.cleaned_data['member_name'].strip())
+        member = TeamMember(team=self.team, email=user_email)
         if commit:
             member.save()
         return member

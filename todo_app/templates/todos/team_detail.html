@@ -22,7 +22,7 @@ margin-left: 100px; margin-right:100px; border: 1px solid black; border-radius: 
         <div class="mx-auto" style="max-width: 560px;">
             <ul class="list-group mb-3">
             {% for m in members %}
-                <li class="list-group-item"> {{ m.full_name }}</li>
+                <li class="list-group-item"> {{ m.email }}</li>
             {% empty %}
             <li class="list-group-item">No members yet</li>
             {% endfor %}
