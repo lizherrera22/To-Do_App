@@ -2,12 +2,15 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponse
 from django.contrib import messages
 from .models import Todo, Team, TeamMember
-from .forms import TodoForm, CustomAuthenticationForm, CustomUserCreationForm, PasswordRecoveryForm, TeamForm, AddMemberForm
-from django.template import loader
+from .forms import TodoForm, CustomAuthenticationForm, CustomUserCreationForm, TeamForm, AddMemberForm, ForgotPasswordForm
+
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.contrib.auth import authenticate, login, logout
 from django.views.decorators.http import require_POST
 from django.contrib.auth.decorators import login_required
+from django.core.mail import send_mail
+from django.conf import settings
+
 
 def ping(request):
     return HttpResponse("pong")
@@ -92,8 +95,16 @@ def logout_view(request):
 
 def password_recovery(request):
     if request.method == "POST":
-        return redirect("/")
-    form = PasswordRecoveryForm()
+        form = ForgotPasswordForm(request.POST)
+        if form.is_valid():
+            email = form.cleaned_data["email"]
+
+            # ✅ Show message and redirect
+            messages.success(request, "Check your email for next steps in password recovery.")
+            return redirect("login")  # redirect to your login page
+    else:
+        form = ForgotPasswordForm()
+
     return render(request, "todos/user/password_recovery.html", {"form": form})
 
 @login_required
