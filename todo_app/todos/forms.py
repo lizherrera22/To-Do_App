@@ -44,12 +44,24 @@ class TeamForm(forms.ModelForm):
         }
 
 
-class PasswordRecoveryForm(forms.Form):
+User = get_user_model()
 
+class ForgotPasswordForm(forms.Form):
     email = forms.EmailField(
-                widget=forms.EmailInput(attrs={'class': 'form-control', 'autofocus': True})
-            )
+        label="Email",
+        widget=forms.EmailInput(attrs={"class": "form-control", "placeholder": "you@example.com"})
+    )
 
+    def clean_email(self):
+        email = self.cleaned_data["email"].strip()
+       
+        if not User.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError("No account found with that email address.")
+        return email
+           
+        raise forms.ValidationError("We couldn't find an account with that email.")
+        return email
+    
 class CustomUserCreationForm(UserCreationForm):
     email = forms.EmailField(required=True, widget=forms.TextInput(attrs={'class':'form-control'}))
     password1 = forms.CharField(widget=forms.PasswordInput(attrs={'class': 'form-control'}))
