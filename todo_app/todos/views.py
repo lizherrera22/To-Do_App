@@ -61,11 +61,9 @@ def dashboard(request):
 
 @login_required
 def teams(request):
-    teams_qs = Team.objects.filter(owner=request.user).order_by('name')
-    team_member = TeamMember.objects.filter(email = request.user)
-    print(team_member)
-    return render(request, 'todos/teams.html', {'teams': teams_qs})
-
+    owned_teams = Team.objects.filter(owner=request.user).order_by('name')
+    foreign_teams = TeamMember.objects.filter(email = request.user)
+    return render(request, 'todos/teams.html', {'teams': owned_teams, 'other_teams': foreign_teams})
 
 def home(request):
     return render(request, 'todos/navbar/navbar2.html')
@@ -101,9 +99,8 @@ def password_recovery(request):
         if form.is_valid():
             email = form.cleaned_data["email"]
 
-            # ✅ Show message and redirect
             messages.success(request, "Check your email for next steps in password recovery.")
-            return redirect("login")  # redirect to your login page
+            return redirect("login") 
     else:
         form = ForgotPasswordForm()
 
