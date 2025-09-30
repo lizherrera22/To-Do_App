@@ -28,8 +28,10 @@ class TodoForm(forms.ModelForm):
         }
 
     def __init__(self, *args, **kwargs):
+        self.user = kwargs.pop("user", None)
         super().__init__(*args, **kwargs)
-       
+        if self.user:
+            self.fields['team'].queryset = Team.objects.filter(owner=self.user)
         if self.instance and self.instance.pk and getattr(self.instance, 'team', None):
             self.fields['team'].initial = self.instance.team
 
@@ -44,8 +46,6 @@ class TeamForm(forms.ModelForm):
         }
 
 
-User = get_user_model()
-
 class ForgotPasswordForm(forms.Form):
     email = forms.EmailField(
         label="Email",
@@ -55,11 +55,10 @@ class ForgotPasswordForm(forms.Form):
     def clean_email(self):
         email = self.cleaned_data["email"].strip()
        
-        if not User.objects.filter(email__iexact=email).exists():
+        if not get_user_model().objects.filter(email__iexact=email).exists():
             raise forms.ValidationError("No account found with that email address.")
         return email
            
-
     
 class CustomUserCreationForm(UserCreationForm):
     email = forms.EmailField(required=True, widget=forms.TextInput(attrs={'class':'form-control'}))
@@ -92,6 +91,7 @@ class CustomAuthenticationForm(AuthenticationForm):
                 widget=forms.EmailInput(attrs={'class':'form-control', 'autofocus': True})
             )
     password = forms.CharField(widget=forms.PasswordInput(attrs={'class': 'form-control'}))
+
 
 class AddMemberForm(forms.Form):
     member_name = forms.CharField(max_length=100, required=True, widget=forms.TextInput(attrs={'class':'form-control'}))

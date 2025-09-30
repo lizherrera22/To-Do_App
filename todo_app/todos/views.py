@@ -34,7 +34,7 @@ def create_todo(request):
             messages.success(request,'ToDo created.')
             return redirect('dashboard')
     else:
-        form = TodoForm()
+        form = TodoForm(user=request.user)
     return render(request,'todos/form.html', {'form': form, 'page_title': 'Create ToDo'})
 
 @login_required
@@ -62,7 +62,7 @@ def dashboard(request):
 @login_required
 def teams(request):
     owned_teams = Team.objects.filter(owner=request.user).order_by('name')
-    foreign_teams = TeamMember.objects.filter(email = request.user)
+    foreign_teams = TeamMember.objects.filter(email=request.user)
     return render(request, 'todos/teams.html', {'teams': owned_teams, 'other_teams': foreign_teams})
 
 def home(request):
@@ -97,8 +97,6 @@ def password_recovery(request):
     if request.method == "POST":
         form = ForgotPasswordForm(request.POST)
         if form.is_valid():
-            email = form.cleaned_data["email"]
-
             messages.success(request, "Check your email for next steps in password recovery.")
             return redirect("login") 
     else:
