@@ -36,13 +36,9 @@
           {% endif %}
 
         <div style="padding-top: 50px;">
-            <button>Login</button>
-            <button>
-              <a  href="{% url 'password_recovery' %}" style="text-decoration: none; color: black;">Forgot Password</a>
-            </button>
-            <button>
-              <a  href="{% url 'register' %}" style="text-decoration: none; color: black;">Register</a>
-            </button>
+          <button type="submit" class="btn btn-primary">Login</button>
+          <a href="{% url 'password_recovery' %}" class="btn btn-warning">Forgot Password</a>
+          <a href="{% url 'register' %}" class="btn btn-secondary">Register</a>
         </div>
       </form>
     </div>
