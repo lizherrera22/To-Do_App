@@ -190,7 +190,7 @@ def delete_team(request, id):
 
 @require_POST
 def todo_delete(request, pk):
-    print("idk")
+    ##print("idk")
     todo = get_object_or_404(Todo, pk=pk)
     todo.delete()
     messages.success(request, 'ToDo deleted.')
