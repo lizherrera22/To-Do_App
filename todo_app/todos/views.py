@@ -62,6 +62,8 @@ def dashboard(request):
 @login_required
 def teams(request):
     teams_qs = Team.objects.filter(owner=request.user).order_by('name')
+    team_member = TeamMember.objects.filter(email = request.user)
+    print(team_member)
     return render(request, 'todos/teams.html', {'teams': teams_qs})
 
 
@@ -113,10 +115,10 @@ def create_team(request):
         form = TeamForm(request.POST)
         if form.is_valid():
             team = form.save(commit=False)
-            team.owner = request.user   # tie the team to the logged in user
+            team.owner = request.user
             team.save()
             messages.success(request, 'Team created.')
-            return redirect('team_detail', id=team.id)
+            return redirect('teams')
     else:
         form = TeamForm()
     return render(request, 'todos/teams/create_team.html', {'form': form})

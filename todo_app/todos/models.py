@@ -35,7 +35,7 @@ class TeamMember(models.Model):
     )
 
     def __str__(self) -> str:
-        return self.email
+        return self.team.name
 
 
 class Todo(models.Model):

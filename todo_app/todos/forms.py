@@ -59,8 +59,7 @@ class ForgotPasswordForm(forms.Form):
             raise forms.ValidationError("No account found with that email address.")
         return email
            
-        raise forms.ValidationError("We couldn't find an account with that email.")
-        return email
+
     
 class CustomUserCreationForm(UserCreationForm):
     email = forms.EmailField(required=True, widget=forms.TextInput(attrs={'class':'form-control'}))
@@ -95,25 +94,27 @@ class CustomAuthenticationForm(AuthenticationForm):
     password = forms.CharField(widget=forms.PasswordInput(attrs={'class': 'form-control'}))
 
 class AddMemberForm(forms.Form):
-    member_name = forms.EmailField(max_length=100, required=True, widget=forms.EmailInput(attrs={'class':'form-control'}))
+    member_name = forms.CharField(max_length=100, required=True, widget=forms.TextInput(attrs={'class':'form-control'}))
    
     team = None
 
     def clean_member_name(self):
         name = (self.cleaned_data.get('member_name') or '').strip()
-        if not get_user_model().objects.filter(email=name).exists():
-            raise forms.ValidationError('User doesn\'t exists.')
-
-        if self.team and self.team.members.filter(email__email=name).exists():
-            raise forms.ValidationError('Member is already on team')
+        user = get_user_model().objects
+        if not name:
+            raise forms.ValidationError('Please enter team member name.')
+        if not user.filter(email=name).exists():
+            raise forms.ValidationError('User doesn\'t exist')
+        if self.team and self.team.members.filter(email=user.get(email=name)).exists():
+            raise forms.ValidationError('That team member already exists.')
         return name
 
     def save(self, commit=True):
         name = (self.cleaned_data.get('member_name') or '').strip()
-        user_email = get_user_model().objects.get(email=name)
+        user = get_user_model().objects.get(email = name)
         if not self.team:
             raise ValueError("You must set team before calling save.")
-        member = TeamMember(team=self.team, email=user_email)
+        member = TeamMember(team=self.team, email=user)
         if commit:
             member.save()
         return member
