@@ -54,7 +54,7 @@ def edit_todo(request, pk):
 def dashboard(request):
     entries = Todo.objects.exists()
     if entries:
-        items = Todo.objects.all()
+        items = Todo.objects.filter()
     else:
         items = None
     return render(request,'todos/dashboard.html', {"todos": items})

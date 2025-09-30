@@ -51,5 +51,13 @@ class Todo(models.Model):
         related_name="todo",
     )
 
+    owner = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="user_todos",
+        null=True,
+        blank=True,
+    )
+
     def __str__(self) -> str:
         return self.title
