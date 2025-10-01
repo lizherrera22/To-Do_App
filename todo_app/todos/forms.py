@@ -3,7 +3,7 @@ from .models import Todo, Team, TeamMember
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import User
-
+from itertools import chain
 
 class DateInput(forms.DateInput):
     input_type = 'date'
@@ -11,7 +11,7 @@ class DateInput(forms.DateInput):
 
 class TodoForm(forms.ModelForm):
     team = forms.ModelChoiceField(
-        queryset=Team.objects.order_by('name'),
+        queryset=None,
         required=False,
         empty_label="(No team)",
         widget=forms.Select(attrs={'class': 'form-control'})
@@ -28,7 +28,14 @@ class TodoForm(forms.ModelForm):
         }
 
     def __init__(self, *args, **kwargs):
+        self.user = kwargs.pop("user", None)
         super().__init__(*args, **kwargs)
+
+        if self.user:
+            owned_teams = Team.objects.filter(owner=self.user)
+            my_teams = Team.objects.filter(members__email=self.user)
+            self.fields['team'].queryset = owned_teams | my_teams
+
         if self.instance and self.instance.pk and getattr(self.instance, 'team', None):
             self.fields['team'].initial = self.instance.team
 
@@ -49,6 +56,15 @@ class PasswordRecoveryForm(forms.Form):
     )
 
 
+
+    def clean_email(self):
+        email = self.cleaned_data["email"].strip()
+       
+        if not get_user_model().objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError("No account found with that email address.")
+        return email
+           
+    
 class CustomUserCreationForm(UserCreationForm):
     email = forms.EmailField(required=True, widget=forms.TextInput(attrs={'class':'form-control'}))
     password1 = forms.CharField(widget=forms.PasswordInput(attrs={'class': 'form-control'}))
@@ -87,16 +103,21 @@ class AddMemberForm(forms.Form):
 
     def clean_member_name(self):
         name = (self.cleaned_data.get('member_name') or '').strip()
+        user = get_user_model().objects
         if not name:
             raise forms.ValidationError('Please enter team member name.')
-        if self.team and self.team.members.filter(full_name=name).exists():
+        if not user.filter(email=name).exists():
+            raise forms.ValidationError('User doesn\'t exist')
+        if self.team and self.team.members.filter(email=user.get(email=name)).exists():
             raise forms.ValidationError('That team member already exists.')
         return name
 
     def save(self, commit=True):
+        name = (self.cleaned_data.get('member_name') or '').strip()
+        user = get_user_model().objects.get(email = name)
         if not self.team:
             raise ValueError("You must set team before calling save.")
-        member = TeamMember(team=self.team, full_name=self.cleaned_data['member_name'].strip())
+        member = TeamMember(team=self.team, email=user)
         if commit:
             member.save()
         return member

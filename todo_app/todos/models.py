@@ -25,10 +25,17 @@ class TeamMember(models.Model):
         on_delete=models.CASCADE,
         related_name="members",
     )
-    full_name = models.CharField(max_length=255)
+
+    email = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="users",
+        null=True,
+        blank=True,
+    )
 
     def __str__(self) -> str:
-        return self.full_name
+        return self.team.name
 
 
 class Todo(models.Model):
@@ -42,6 +49,14 @@ class Todo(models.Model):
         null=True,
         blank=True,
         related_name="todo",
+    )
+
+    owner = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="user_todos",
+        null=True,
+        blank=True,
     )
 
     def __str__(self) -> str:

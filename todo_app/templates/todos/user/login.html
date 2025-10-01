@@ -29,6 +29,7 @@
         {{ form.password }}
         {% if form.password.errors %}
           {% for error in form.password.errors %}
+
             <p class="text-danger small">{{ error }}</p>
           {% endfor %}
         {% endif %}

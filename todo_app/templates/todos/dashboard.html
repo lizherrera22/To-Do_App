@@ -6,7 +6,7 @@
 {% endblock %}
 
 {% block content %}
-  {% if todos is not empty %}
+  {% if todos %}
     <div class="d-flex flex-column align-items-center mt-4">
       <div class="w-75 d-flex justify-content-end mb-3">
         <a href="{% url 'todo_create' %}" class="btn btn-primary">New ToDo</a>
@@ -44,20 +44,49 @@
               </div>
                   <div style="display: flex; flex-direction: row;">
                     <a href="{% url 'todo_edit' todo.id %}" class="btn btn-secondary me-2">Edit</a>
-                    <form method="post" action="{% url 'todo_delete' todo.id %}">
-                      {% csrf_token %}
 
-                      <button type="submit" class="btn btn-outline-danger"
+                    <!-- <form method="post" action="{% url 'todo_delete' todo.id %}"> -->
+                     <!-- {% csrf_token %}-->
+
+                     <!--- <button type="submit" class="btn btn-outline-danger"
                         onclick="return confirm('Delete this ToDo? This cannot be undone.');">
                         Delete
+                      </button> -->
+
+                      <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal-{{ todo.id }}">
+                        Delete
                       </button>
+
+                    <!-- </form> -->
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="modal fade" id="deleteModal-{{ todo.id }}" tabindex="-1" aria-hidden="true">
+              <div class="modal-dialog modal-dialog-centered modal-lg">
+                <div class="modal-content">
+                  <div class="modal-header">
+                    <h5 class="modal-title">Delete To-Do</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                  </div>
+
+                  <div class="modal-body">Are you sure you want to delete "<strong>{{ todo.title }}</strong>"? This cannot be undone.
+                  </div>
+
+                  <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+
+                    <form method="post" action="{% url 'todo_delete' todo.id %}">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-danger">Delete</button>
                     </form>
                   </div>
                 </div>
               </div>
             </div>
+
             {% endfor %}
-          </div>
 
         {% else %}
         <div style="text-align:center; padding:50px; background:white; border-radius:8px; box-shadow:0 2px 5px rgba(0,0,0,0.1); margin-bottom:20px;">
