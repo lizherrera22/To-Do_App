@@ -49,7 +49,7 @@ def edit_todo(request, pk):
             messages.success(request,'ToDo updated.')
             return redirect('dashboard')
     else:
-        form = TodoForm(instance=todo)
+        form = TodoForm(instance=todo, user=request.user)
     return render(request,'todos/form.html', {'form': form, 'page_title': 'Edit ToDo'})
 
 @login_required

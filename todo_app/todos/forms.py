@@ -34,7 +34,7 @@ class TodoForm(forms.ModelForm):
             owned_teams = Team.objects.filter(owner=self.user)
             my_teams = Team.objects.filter(members__email=self.user)
             self.fields['team'].queryset = owned_teams | my_teams
-            
+
         if self.instance and self.instance.pk and getattr(self.instance, 'team', None):
             self.fields['team'].initial = self.instance.team
 
