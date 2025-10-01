@@ -35,7 +35,7 @@ class TeamMember(models.Model):
     )
 
     def __str__(self) -> str:
-        return self.email
+        return self.team.name
 
 
 class Todo(models.Model):
@@ -49,6 +49,14 @@ class Todo(models.Model):
         null=True,
         blank=True,
         related_name="todo",
+    )
+
+    owner = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="user_todos",
+        null=True,
+        blank=True,
     )
 
     def __str__(self) -> str:

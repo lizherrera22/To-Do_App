@@ -30,11 +30,14 @@ def create_todo(request):
     if request.method == 'POST':
         form = TodoForm(request.POST)
         if form.is_valid():
-            form.save()
+            todo = form.save(commit=False)
+            todo.owner = request.user
+            todo.save()
             messages.success(request,'ToDo created.')
             return redirect('dashboard')
     else:
-        form = TodoForm()
+        form = TodoForm(user=request.user)
+        print(form)
     return render(request,'todos/form.html', {'form': form, 'page_title': 'Create ToDo'})
 
 @login_required
@@ -52,18 +55,18 @@ def edit_todo(request, pk):
 
 @login_required
 def dashboard(request):
-    entries = Todo.objects.exists()
-    if entries:
-        items = Todo.objects.all()
+    entries = Todo.objects
+    if entries.exists():
+        items = entries.filter(owner=request.user)
     else:
         items = None
     return render(request,'todos/dashboard.html', {"todos": items})
 
 @login_required
 def teams(request):
-    teams_qs = Team.objects.filter(owner=request.user).order_by('name')
-    return render(request, 'todos/teams.html', {'teams': teams_qs})
-
+    owned_teams = Team.objects.filter(owner=request.user).order_by('name')
+    foreign_teams = TeamMember.objects.filter(email=request.user)
+    return render(request, 'todos/teams.html', {'teams': owned_teams, 'other_teams': foreign_teams})
 
 def home(request):
     return render(request, 'todos/navbar/navbar2.html')
@@ -97,11 +100,8 @@ def password_recovery(request):
     if request.method == "POST":
         form = ForgotPasswordForm(request.POST)
         if form.is_valid():
-            email = form.cleaned_data["email"]
-
-            # ✅ Show message and redirect
             messages.success(request, "Check your email for next steps in password recovery.")
-            return redirect("login")  # redirect to your login page
+            return redirect("login") 
     else:
         form = ForgotPasswordForm()
 
@@ -113,10 +113,10 @@ def create_team(request):
         form = TeamForm(request.POST)
         if form.is_valid():
             team = form.save(commit=False)
-            team.owner = request.user   # tie the team to the logged in user
+            team.owner = request.user
             team.save()
             messages.success(request, 'Team created.')
-            return redirect('team_detail', id=team.id)
+            return redirect('teams')
     else:
         form = TeamForm()
     return render(request, 'todos/teams/create_team.html', {'form': form})
