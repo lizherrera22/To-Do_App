@@ -37,13 +37,10 @@
           <button type="submit" class="btn btn-success">Login</button>
 
           <!-- Open modal -->
-          <button type="button" class="btn btn-link"
-                  data-bs-toggle="modal" data-bs-target="#forgotPasswordModal">
-            Forgot Password?
-          </button>
+          <a href="{% url 'password_recovery' %}" class="btn btn-warning">Forgot Password?</a>
 
-          <a href="{% url 'register' %}" class="btn btn-outline-dark">Register</a>
-        </div>
+  <a href="{% url 'register' %}" class="btn btn-outline-dark">Register</a>
+</div>
       </form>
     </div>
   </div>
