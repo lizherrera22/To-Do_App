@@ -78,4 +78,49 @@ margin-left: 100px; margin-right:100px; border: 1px solid black; border-radius: 
 </div>
 </div>
 </div>
+{# ------------------ ADDED/UPDATED MODAL ------------------ #}
+<div class="modal fade" id="addMemberErrorsModal" tabindex="-1" aria-labelledby="addMemberErrorsModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="addMemberErrorsModalLabel">Add Team Member</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <ul id="add-member-error-list" class="mb-0">
+          {# Form-level error from clean(): "You must set team before calling save." #}
+          {% for err in add_form.non_field_errors %}
+            {% if err == "You must set team before calling save." %}
+              <li>{{ err }}</li>
+            {% endif %}
+          {% endfor %}
+
+          {# Field-level messages to show in the popup #}
+          {% for err in add_form.member_name.errors %}
+            {% if err == "That team member already exists." or err == "User doesn't exist" %}
+              <li>{{ err }}</li>
+            {% endif %}
+          {% endfor %}
+        </ul>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">OK</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var list = document.getElementById('add-member-error-list');
+  var modalEl = document.getElementById('addMemberErrorsModal');
+  if (list && modalEl && list.children && list.children.length > 0) {
+    try { new bootstrap.Modal(modalEl).show(); } catch (e) {}
+  }
+});
+</script>
+{# ---------------- END ADDED/UPDATED MODAL ---------------- #}
+
+
+
 {% endblock %}
