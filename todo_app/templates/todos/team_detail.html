@@ -76,26 +76,21 @@ margin-left: 100px; margin-right:100px; border: 1px solid black; border-radius: 
         Delete
     </button>
 
-<!-- Bootstrap Modal -->
 <div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-labelledby="deleteConfirmLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
 
-      <!-- Modal Header -->
       <div class="modal-header">
         <h5 class="modal-title" id="deleteConfirmLabel">Confirm Delete</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
 
-      <!-- Modal Footer -->
       <div class="modal-body">
         Are you sure you want to delete this team? This action cannot be undone.
       </div>
-      <!-- Cancel closes modal -->
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
 
-        <!-- Delete submits form -->
         <form method="post" action="{% url 'team_delete' team.id %}">
           {% csrf_token %}
           <button type="submit" class="btn btn-danger">Delete</button>
@@ -104,7 +99,7 @@ margin-left: 100px; margin-right:100px; border: 1px solid black; border-radius: 
     </div>
   </div>
 </div>
-{# ------------------ ADDED/UPDATED MODAL ------------------ #}
+{% if messages %}
 <div class="modal fade" id="addMemberErrorsModal" tabindex="-1" aria-labelledby="addMemberErrorsModalLabel" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
@@ -114,17 +109,9 @@ margin-left: 100px; margin-right:100px; border: 1px solid black; border-radius: 
       </div>
       <div class="modal-body">
         <ul id="add-member-error-list" class="mb-0">
-          {# Form-level error from clean(): "You must set team before calling save." #}
-          {% for err in add_form.non_field_errors %}
-            {% if err == "You must set team before calling save." %}
-              <li>{{ err }}</li>
-            {% endif %}
-          {% endfor %}
-
-          {# Field-level messages to show in the popup #}
-          {% for err in add_form.member_name.errors %}
-            {% if err == "That team member already exists." or err == "User doesn't exist" %}
-              <li>{{ err }}</li>
+          {% for message in messages %}
+            {% if message.level_tag == "error" %}
+              <p>{{ message }}</p>
             {% endif %}
           {% endfor %}
         </ul>
@@ -137,16 +124,22 @@ margin-left: 100px; margin-right:100px; border: 1px solid black; border-radius: 
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-  var list = document.getElementById('add-member-error-list');
-  var modalEl = document.getElementById('addMemberErrorsModal');
-  if (list && modalEl && list.children && list.children.length > 0) {
-    try { new bootstrap.Modal(modalEl).show(); } catch (e) {}
-  }
-});
-</script>
-{# ---------------- END ADDED/UPDATED MODAL ---------------- #}
+var addModalEl = document.getElementById('addMemberErrorsModal');
+var deleteBtn = document.querySelector('[data-bs-target="#deleteConfirmModal"]');
+var errorList = document.getElementById('add-member-error-list');
 
+if (addModalEl && errorList && errorList.children.length > 0) {
+    new bootstrap.Modal(addModalEl).show();
+}
+
+if (deleteBtn) {
+    deleteBtn.addEventListener('click', function () {
+        var addModal = bootstrap.Modal.getInstance(addModalEl);
+        if (addModal) addModal.hide();
+    });
+}
+</script>
+{% endif %}
 
 
 {% endblock %}

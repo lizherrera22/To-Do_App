@@ -173,13 +173,11 @@ def add_member(request, id):
         if form.is_valid():
             form.save()
             messages.success(request, 'Member added.')
-            return redirect('team_detail', id=team.id)
         else:
-            team_form = TeamForm(instance=team)
-            members = team.members.all()
-            return render(request, 'todos/team_detail.html', {
-                'team': team, 'form': team_form, 'add_form': form, 'members': members,
-            })
+            for _, errors in form.errors.items():
+                for error in errors:
+                    messages.error(request, error)
+        return redirect('team_detail', id=team.id)
     return redirect('team_detail', id=team.id)
 
 
