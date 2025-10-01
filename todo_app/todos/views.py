@@ -37,7 +37,6 @@ def create_todo(request):
             return redirect('dashboard')
     else:
         form = TodoForm(user=request.user)
-        print(form)
     return render(request,'todos/form.html', {'form': form, 'page_title': 'Create ToDo'})
 
 @login_required
