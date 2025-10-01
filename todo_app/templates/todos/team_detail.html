@@ -12,6 +12,12 @@ margin-left: 100px; margin-right:100px; border: 1px solid black; border-radius: 
 
 <div class="container py-4">
     <h1 class="mb-2" style="text-align: center;"> Team Name: {{ team.name }}</h1>
+    {% if team.owner %}
+    <p style="text-align: center;" class="text-muted">
+        Owner:
+        {{ team.owner.get_full_name | default:team.owner.username | default:team.owner.email }}
+    </p>
+    {% endif %}
     <p style="text-align: center;"> {{ team.description }} </p>
 
 
