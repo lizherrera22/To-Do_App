@@ -43,7 +43,7 @@ def create_todo(request):
 def edit_todo(request, pk):
     todo = get_object_or_404(Todo, pk=pk)
     if request.method == 'POST':
-        form = TodoForm(request.POST, instance=todo)
+        form = TodoForm(request.POST, instance=todo, user=request.user)
         if form.is_valid():
             form.save()
             messages.success(request,'ToDo updated.')
