@@ -23,6 +23,14 @@
           <a href="{% url 'team_detail' team.id %}" class="fw-bold text-white">{{ team.name }}</a>
           </div>
           <div class="card-body flex-grow">
+            <!-- Show owner on teams cards page -->
+            {% if team.owner %}
+            <div class="text-muted small mb-2">
+              Owner:
+              {{ team.owner.get_full_name | default:team.owner.username | default:team.owner.email }}
+            </div>
+            {% endif %}
+
           {% if team.description %}
           <p class="card-text text-muted small mb-2">{{ team.description }}</p>
           {% endif %}
@@ -55,6 +63,14 @@
           <span class="fw-bold text-white">{{ other.team.name }}</span>
           </div>
           <div class="card-body flex-grow">
+
+            {% if other.team.owner %}
+            <div class="text-muted small mb-2">
+              Owner:
+              {{ other.team.owner.get_full_name | default:other.team.owner.username | default:other.team.owner.email }}
+            </div>
+            {% endif %}
+
           {% if other.team.description %}
           <p class="card-text text-muted small mb-2">{{ other.team.description }}</p>
           {% endif %}
