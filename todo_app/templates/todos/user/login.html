@@ -1,46 +1,112 @@
-{% extends "../base.html" %}
+{% extends "todos/base.html" %}
 
 {% block nav %}
 {% include "../navbar/navbar.html" %}
 {% endblock %}
 
 {% block content %}
+<div style="display:flex;justify-content:center;align-items:center;height:500px;margin:100px;border:1px solid black;border-radius:2px;">
+  <div class="display: flex; justify-content: center; align-items: center; height: 500px; margin: 100px; border: 1px solid black; border-radius: 2px;">
+    <div style="display:flex-container;justify-content:left;align-items:left;padding-top:50px;">
+      <form class="form-with-validation" style="display:flex;flex-direction:column;min-width:50vw;" method="post" novalidate>
+        {% csrf_token %}
 
-  <div style="display: flex; justify-content: center; align-items: center; height: 500px; margin: 100px; border: 1px solid black; border-radius: 2px;">
-    <div class="display: flex; justify-content: center; align-items: center; height: 500px; margin: 100px; border: 1px solid black; border-radius: 2px;">
-      <div style = "display: flex-container; justify-content: left; align-items: left; padding-top: 50px;">
-        <form  class = "form-with-validation" style="display: flex; flex-direction: column; min-width: 50vw;" method="post">
-          {% csrf_token %}
-          <label for="{{ form.username.id_for_label }}">Email:</label>
-          {{ form.username }}
-          {% if form.username.errors %}
-            {% for error in form.username.errors %}
-              <p>{{error}}</p>
-            {% endfor %}
-          {% endif %}
-
-          {% if form.non_field_errors %}
-            {% for error in form.non_field_errors %}
-              <p>{{error}}</p>
-            {% endfor %}
-          {% endif %}
-        
-
-          <label for="{{ form.password1.id_for_label }}">Password:</label>
-          {{ form.password }}
-          {% if form.password.errors %}
-          {% for error in form.password.errors %}
-            <p>{{error}}</p>
+        <label for="{{ form.username.id_for_label }}">Email:</label>
+        {{ form.username }}
+        {% if form.username.errors %}
+          {% for error in form.username.errors %}
+            <p class="text-danger small">{{ error }}</p>
           {% endfor %}
-          {% endif %}
+        {% endif %}
 
-        <div style="padding-top: 50px;">
-          <button type="submit" class="btn btn-primary">Login</button>
-          <a href="{% url 'password_recovery' %}" class="btn btn-warning">Forgot Password</a>
-          <a href="{% url 'register' %}" class="btn btn-secondary">Register</a>
-        </div>
+        {% if form.non_field_errors %}
+          {% for error in form.non_field_errors %}
+            <p class="text-danger small">{{ error }}</p>
+          {% endfor %}
+        {% endif %}
+
+        <label for="{{ form.password.id_for_label }}">Password:</label>
+        {{ form.password }}
+        {% if form.password.errors %}
+          {% for error in form.password.errors %}
+
+            <p class="text-danger small">{{ error }}</p>
+          {% endfor %}
+        {% endif %}
+
+        <div style="padding-top:50px; display:flex; gap:10px; align-items:center;">
+          <button type="submit" class="btn btn-success">Login</button>
+
+          <!-- Open modal -->
+          <a href="{% url 'password_recovery' %}" class="btn btn-warning">Forgot Password?</a>
+
+  <a href="{% url 'register' %}" class="btn btn-outline-dark">Register</a>
+</div>
       </form>
     </div>
   </div>
+</div>
 
+<!-- Forgot Password Modal -->
+<div class="modal fade" id="forgotPasswordModal" tabindex="-1"
+     aria-labelledby="forgotPasswordModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius:12px;">
+      <div class="modal-header">
+        <h5 class="modal-title" id="forgotPasswordModalLabel">Password Reset</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body">
+        <p class="mb-2">Enter the email you used to sign up. We’ll send you a link to reset your password.</p>
+        <input type="email" id="forgotEmail" class="form-control" placeholder="you@example.com" autofocus />
+        <div id="forgotHelp" class="form-text">We’ll never share your email.</div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="forgotCancelBtn" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" id="forgotOkBtn" class="btn btn-primary">OK</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Hidden form that posts to password_recovery -->
+<form id="hiddenRecoveryForm" action="{% url 'password_recovery' %}" method="post" style="display:none;">
+  {% csrf_token %}
+  <input type="email" name="email" id="hiddenRecoveryEmail">
+</form>
+
+<script>
+(function () {
+  const okBtn = document.getElementById('forgotOkBtn');
+  const emailInput = document.getElementById('forgotEmail');
+  const hiddenForm = document.getElementById('hiddenRecoveryForm');
+  const hiddenEmail = document.getElementById('hiddenRecoveryEmail');
+
+  okBtn?.addEventListener('click', function () {
+    const email = (emailInput?.value || '').trim();
+
+    // simple presence check
+    if (!email) {
+      emailInput?.classList.add('is-invalid');
+      emailInput?.focus();
+      return;
+    }
+
+    // close modal
+    const modalEl = document.getElementById('forgotPasswordModal');
+    const modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+    modal.hide();
+
+    
+    hiddenEmail.value = email;
+    setTimeout(() => hiddenForm.submit(), 200);
+  });
+
+  emailInput?.addEventListener('input', function () {
+    emailInput.classList.remove('is-invalid');
+  });
+})();
+</script>
 {% endblock %}
