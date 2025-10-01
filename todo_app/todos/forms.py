@@ -3,7 +3,7 @@ from .models import Todo, Team, TeamMember
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import User
-
+from itertools import chain
 
 class DateInput(forms.DateInput):
     input_type = 'date'
@@ -11,7 +11,7 @@ class DateInput(forms.DateInput):
 
 class TodoForm(forms.ModelForm):    
     team = forms.ModelChoiceField(
-        queryset=Team.objects.order_by('name'),
+        queryset=None,
         required=False,
         empty_label="(No team)",
         widget=forms.Select(attrs={'class': 'form-control'})
@@ -31,7 +31,10 @@ class TodoForm(forms.ModelForm):
         self.user = kwargs.pop("user", None)
         super().__init__(*args, **kwargs)
         if self.user:
-            self.fields['team'].queryset = Team.objects.filter(owner=self.user)
+            owned_teams = Team.objects.filter(owner=self.user)
+            my_teams = Team.objects.filter(members__email=self.user)
+            self.fields['team'].queryset = owned_teams | my_teams
+            
         if self.instance and self.instance.pk and getattr(self.instance, 'team', None):
             self.fields['team'].initial = self.instance.team
 

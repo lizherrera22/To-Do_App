@@ -30,11 +30,14 @@ def create_todo(request):
     if request.method == 'POST':
         form = TodoForm(request.POST)
         if form.is_valid():
-            form.save()
+            todo = form.save(commit=False)
+            todo.owner = request.user
+            todo.save()
             messages.success(request,'ToDo created.')
             return redirect('dashboard')
     else:
         form = TodoForm(user=request.user)
+        print(form)
     return render(request,'todos/form.html', {'form': form, 'page_title': 'Create ToDo'})
 
 @login_required
@@ -52,9 +55,9 @@ def edit_todo(request, pk):
 
 @login_required
 def dashboard(request):
-    entries = Todo.objects.exists()
-    if entries:
-        items = Todo.objects.filter()
+    entries = Todo.objects
+    if entries.exists():
+        items = entries.filter(owner=request.user)
     else:
         items = None
     return render(request,'todos/dashboard.html', {"todos": items})
