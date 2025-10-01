@@ -111,6 +111,14 @@ class AddMemberForm(forms.Form):
         if self.team and self.team.members.filter(email=user.get(email=name)).exists():
             raise forms.ValidationError('That team member already exists.')
         return name
+    
+    # --- ONLY ADDITION: surface the "team not set" as a form error for the popup ---
+    def clean(self):
+        cleaned = super().clean()
+        if not self.team:
+            raise forms.ValidationError('You must set team before calling save.')
+        return cleaned
+    # --- END ONLY ADDITION ---
 
     def save(self, commit=True):
         name = (self.cleaned_data.get('member_name') or '').strip()
