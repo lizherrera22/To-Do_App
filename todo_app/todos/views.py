@@ -7,7 +7,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 
-from .models import Todo, Team, TeamMember
+from .models import Todo, Team, TeamMember, Category
 from .forms import (
     TodoForm,
     CustomAuthenticationForm,
@@ -65,12 +65,28 @@ def edit_todo(request, pk):
 
 @login_required
 def dashboard(request):
-    entries = Todo.objects
-    if entries.exists():
-        items = entries.filter(owner=request.user)
-    else:
-        items = None
-    return render(request,'todos/dashboard.html', {"todos": items})
+    todos = Todo.objects.filter(owner=request.user)
+
+    selected_category = request.GET.get("category", "").strip()
+    if selected_category:
+        todos = todos.filter(category__name=selected_category)
+
+    categories = (
+        Category.objects.filter(todos__owner=request.user)
+        .order_by("name")
+        .values_list("name", flat=True)
+        .distinct()
+    )
+
+    return render(
+        request,
+        "todos/dashboard.html",
+        {
+            "todos": todos,
+            "categories": categories,
+            "selected_category": selected_category,
+        },
+    )
 
 @login_required
 def teams(request):
