@@ -1,16 +1,34 @@
 from django import forms
-from .models import Todo, Team, TeamMember
-from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth import get_user_model
+from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth.models import User
 from itertools import chain
 import json
 
+from .models import Todo, Team, TeamMember, Category
+
+
 class DateInput(forms.DateInput):
-    input_type = 'date'
+    input_type = "date"
 
 
 class TodoForm(forms.ModelForm):
+    category = forms.ModelChoiceField(
+        queryset=Category.objects.all(),
+        required=False,
+        empty_label="Select Category",
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+
+    new_category = forms.CharField(
+        required=False,
+        label="Or type a new category",
+        widget=forms.TextInput(attrs={
+            "class": "form-control",
+            "placeholder": "e.g., Work, School, Urgent…",
+        }),
+    )
+    
     team = forms.ModelChoiceField(
         queryset=None,
         required=False,
@@ -27,19 +45,36 @@ class TodoForm(forms.ModelForm):
 
     class Meta:
         model = Todo
-        fields = ['title', 'description', 'due_date', 'team', 'assignee']
+        fields = ['title', 'description', 'due_date', 'category', 'team','assignee']
         widgets = {
-            'title': forms.TextInput(attrs={'placeholder': 'title', 'class': 'form-control', 'required': True}),
-            'description': forms.Textarea(attrs={'placeholder': 'description', 'class': 'form-control', 'rows': 3}),
-            'due_date': DateInput(attrs={'class': 'form-control', 'required': True}),
-            'category': forms.TextInput(attrs={'placeholder': 'category', 'class': 'form-control'}),
+            "title": forms.TextInput(
+                attrs={"placeholder": "title", "class": "form-control", "required": True}
+            ),
+            "description": forms.Textarea(
+                attrs={"placeholder": "description", "class": "form-control", "rows": 3}
+            ),
+            "due_date": DateInput(attrs={"class": "form-control", "required": True}),
+            "category": forms.Select(attrs={"class": "form-select"}),
+            "team": forms.Select(attrs={"class": "form-select"}),
         }
 
+    def save(self, commit=True):
+        instance = super().save(commit=False)
+        new_category = self.cleaned_data["new_category"].strip()
+        if new_category:
+            category, _ = Category.objects.get_or_create(name=new_category)
+            instance.category = category
+        if commit:
+                instance.save()
+        return instance
+
     def __init__(self, *args, **kwargs):
-        self.user = kwargs.pop("user", None)
+        kwargs.pop("user", None)
         super().__init__(*args, **kwargs)
         if self.user:
             self.fields['assignee'].widget.attrs['data-me'] = str(self.user.id)
+            
+        
 
         #figure out what teams the user can see, teams they own or are apart of
         if self.user:
@@ -49,6 +84,16 @@ class TodoForm(forms.ModelForm):
 
         else:
             teams_qs = Team.objects.none()
+        
+        self.fields["category"] = forms.ModelChoiceField(
+            queryset=Category.objects.all().order_by("name"),
+            required=False,
+            empty_label="Select Category",
+            widget=forms.Select(attrs={"class": "form-select"}),
+        )
+
+        if self.instance and self.instance.pk and getattr(self.instance, "team", None):
+            self.fields["team"].initial = self.instance.team
 
         #make sure dropdown shows those teams
         self.fields['team'].queryset = teams_qs
@@ -133,19 +178,26 @@ class TodoForm(forms.ModelForm):
 class TeamForm(forms.ModelForm):
     class Meta:
         model = Team
-        fields = ['name', 'description']
+        fields = ["name", "description"]
         widgets = {
-            'name': forms.TextInput(attrs={'class': 'form-control','placeholder':'name', 'required':True}),
-            'description': forms.Textarea(attrs={'class': 'form-control', 'placeholder':'description', 'rows':3, 'required': True}),
+            "name": forms.TextInput(
+                attrs={"class": "form-control", "placeholder": "name", "required": True}
+            ),
+            "description": forms.Textarea(
+                attrs={
+                    "class": "form-control",
+                    "placeholder": "description",
+                    "rows": 3,
+                    "required": True,
+                }
+            ),
         }
 
 
 class PasswordRecoveryForm(forms.Form):
     email = forms.EmailField(
-        widget=forms.EmailInput(attrs={'class': 'form-control', 'autofocus': True})
+        widget=forms.EmailInput(attrs={"class": "form-control", "autofocus": True})
     )
-
-
 
     def clean_email(self):
         email = self.cleaned_data["email"].strip()
@@ -156,25 +208,27 @@ class PasswordRecoveryForm(forms.Form):
            
     
 class CustomUserCreationForm(UserCreationForm):
-    email = forms.EmailField(required=True, widget=forms.TextInput(attrs={'class':'form-control'}))
-    password1 = forms.CharField(widget=forms.PasswordInput(attrs={'class': 'form-control'}))
-    password2 = forms.CharField(widget=forms.PasswordInput(attrs={'class': 'form-control'}))
+    email = forms.EmailField(
+        required=True, widget=forms.TextInput(attrs={"class": "form-control"})
+    )
+    password1 = forms.CharField(widget=forms.PasswordInput(attrs={"class": "form-control"}))
+    password2 = forms.CharField(widget=forms.PasswordInput(attrs={"class": "form-control"}))
 
     class Meta:
         model = User
-        fields = ('email', 'password1', 'password2')
+        fields = ("email", "password1", "password2")
 
     def save(self, commit=True):
         user = super().save(commit=False)
-        user.username = self.cleaned_data['email']
-        user.email = self.cleaned_data['email']
+        user.username = self.cleaned_data["email"]
+        user.email = self.cleaned_data["email"]
         if commit:
             user.save()
         return user
 
     def clean_email(self):
-        email = self.cleaned_data.get('email')
-        if get_user_model().objects.filter(email=email).exists():
+        email = (self.cleaned_data.get("email") or "").strip()
+        if get_user_model().objects.filter(email__iexact=email).exists():
             raise forms.ValidationError("A user with that email already exists.")
         return email
 
@@ -182,40 +236,29 @@ class CustomUserCreationForm(UserCreationForm):
 class CustomAuthenticationForm(AuthenticationForm):
     username = forms.EmailField(
         required=True,
-        widget=forms.EmailInput(attrs={'class':'form-control', 'autofocus': True})
+        widget=forms.EmailInput(attrs={"class": "form-control", "autofocus": True}),
     )
-    password = forms.CharField(widget=forms.PasswordInput(attrs={'class': 'form-control'}))
+    password = forms.CharField(widget=forms.PasswordInput(attrs={"class": "form-control"}))
 
 
 class AddMemberForm(forms.Form):
-    member_name = forms.CharField(max_length=100, required=True, widget=forms.TextInput(attrs={'class':'form-control'}))
+    member_name = forms.CharField(
+        max_length=100, required=True, widget=forms.TextInput(attrs={"class": "form-control"})
+    )
     team = None
 
     def clean_member_name(self):
-        name = (self.cleaned_data.get('member_name') or '').strip()
-        user = get_user_model().objects
+        name = (self.cleaned_data.get("member_name") or "").strip()
         if not name:
-            raise forms.ValidationError('Please enter team member name.')
-        if not user.filter(email=name).exists():
-            raise forms.ValidationError('User doesn\'t exist')
-        if self.team and self.team.members.filter(email=user.get(email=name)).exists():
-            raise forms.ValidationError('That team member already exists.')
+            raise forms.ValidationError("Please enter team member name.")
+        if self.team and self.team.members.filter(full_name=name).exists():
+            raise forms.ValidationError("That team member already exists.")
         return name
-    
-    # --- ONLY ADDITION: surface the "team not set" as a form error for the popup ---
-    def clean(self):
-        cleaned = super().clean()
-        if not self.team:
-            raise forms.ValidationError('You must set team before calling save.')
-        return cleaned
-    # --- END ONLY ADDITION ---
 
     def save(self, commit=True):
-        name = (self.cleaned_data.get('member_name') or '').strip()
-        user = get_user_model().objects.get(email = name)
         if not self.team:
             raise ValueError("You must set team before calling save.")
-        member = TeamMember(team=self.team, email=user)
+        member = TeamMember(team=self.team, full_name=self.cleaned_data["member_name"].strip())
         if commit:
             member.save()
         return member
@@ -224,16 +267,11 @@ class AddMemberForm(forms.Form):
 class ForgotPasswordForm(forms.Form):
     email = forms.EmailField(
         required=True,
-        widget=forms.EmailInput(attrs={
-            "class": "form-control",
-            "placeholder": "you@example.com",
-            "autofocus": True
-        })
+        widget=forms.EmailInput(attrs={"class": "form-control", "placeholder": "you@example.com"}),
     )
 
     def clean_email(self):
         email = (self.cleaned_data.get("email") or "").strip().lower()
-        UserModel = get_user_model()
-        if not UserModel.objects.filter(email__iexact=email).exists():
+        if not get_user_model().objects.filter(email__iexact=email).exists():
             raise forms.ValidationError("We couldn't find an account with that email.")
         return email
