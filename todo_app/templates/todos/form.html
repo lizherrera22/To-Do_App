@@ -27,5 +27,38 @@
     </form>
   </div>
 
+  <script>
+    const team = document.getElementById('id_team');
+    const assignee = document.getElementById('id_assignee')
+
+    let membersMap = {};
+    try{
+      membersMap = JSON.parse(team.getAttribute('data-members') || '{}');
+    } catch (e) {
+      membersMap = {};
+    }
+
+    //wipe whatever options currently in assignee dropdown and fill back up with correct members of selected team
+    function rebuildAssignees(teamId){
+      const list = membersMap[teamId || ''] || [];
+      while (assignee.firstChild) assignee.removeChild(assignee.firstChild);
+      for (const u of list){
+        const opt = document.createElement('option');
+        opt.value = u.id; //form submits user id
+        opt.textContent = u.email; //what user sees
+        assignee.appendChild(opt);
+      }
+      assignee.disabled = (teamId == "" || teamId == null);
+    }
+
+    function onTeamChange(){
+      rebuildAssignees(team.value);
+    }
+
+    rebuildAssignees(team.value);
+    team.addEventListener('change', onTeamChange);
+
+  </script>
+
 </div>
 {% endblock %}

@@ -4,6 +4,7 @@ from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import User
 from itertools import chain
+import json
 
 class DateInput(forms.DateInput):
     input_type = 'date'
@@ -14,12 +15,19 @@ class TodoForm(forms.ModelForm):
         queryset=None,
         required=False,
         empty_label="(No team)",
-        widget=forms.Select(attrs={'class': 'form-control'})
+        widget=forms.Select(attrs={'class': 'form-control', 'id' : 'id_team'})
+    )
+
+    assignee = forms.ModelChoiceField(
+        queryset = User.objects.none(),
+        required = False,
+        label = "Assign to",
+        widget = forms.Select(attrs={'class':'form-control', 'id' : 'id_assignee'})
     )
 
     class Meta:
         model = Todo
-        fields = ['title', 'description', 'due_date', 'team']
+        fields = ['title', 'description', 'due_date', 'team', 'assignee']
         widgets = {
             'title': forms.TextInput(attrs={'placeholder': 'title', 'class': 'form-control', 'required': True}),
             'description': forms.Textarea(attrs={'placeholder': 'description', 'class': 'form-control', 'rows': 3}),
@@ -30,15 +38,97 @@ class TodoForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         self.user = kwargs.pop("user", None)
         super().__init__(*args, **kwargs)
+        if self.user:
+            self.fields['assignee'].widget.attrs['data-me'] = str(self.user.id)
 
+        #figure out what teams the user can see, teams they own or are apart of
         if self.user:
             owned_teams = Team.objects.filter(owner=self.user)
             my_teams = Team.objects.filter(members__email=self.user)
-            self.fields['team'].queryset = owned_teams | my_teams
+            teams_qs = (owned_teams | my_teams).distinct()
 
-        if self.instance and self.instance.pk and getattr(self.instance, 'team', None):
-            self.fields['team'].initial = self.instance.team
+        else:
+            teams_qs = Team.objects.none()
 
+        #make sure dropdown shows those teams
+        self.fields['team'].queryset = teams_qs
+        
+        #map that will hold id and email of members and all teams
+        members_by_team = {}
+        
+        for t in teams_qs:
+            #pull member ids from selected team
+            member_ids = list(TeamMember.objects.filter(
+                team=t, email_id__isnull= False
+            ).values_list('email_id', flat=True))
+
+            #allow assigning yourself
+            if self.user and self.user.id not in member_ids:
+                member_ids.append(self.user.id)
+            users = list(
+                User.objects.filter(id__in=member_ids).order_by('email').values('id', 'email')
+            )
+            members_by_team[str(t.id)] = users
+
+        #if no team then only logged in user should appear
+        members_by_team[""] = (
+            [{'id' : self.user.id, 'email':getattr(self.user, 'email', 'Me')}]
+            if self.user else []
+        )
+
+        self.fields['team'].widget.attrs['data-members'] = json.dumps(members_by_team)
+        team_id = (
+            self.data.get('team') or self.initial.get('team') or getattr(self.instance, 'team_id', None)
+        )
+
+        #if there is selected team, keep assigned to dropdown available
+        if team_id:
+            current = members_by_team.get(str(team_id), [])
+            allowed_ids = [u['id'] for u in current]
+            self.fields['assignee'].queryset = User.objects.filter(id__in=allowed_ids)
+            self.fields['assignee'].disabled = False
+        
+        #no team chosen, keep assigned to disabled and set to logged in user
+        else:
+            if self.user:
+                self.fields['assignee'].queryset = User.objects.filter(id=self.user.id)
+                self.fields['assignee'].initial = self.user
+            else:
+                self.fields['assignee'].queryset = User.objects.none()
+            self.fields['assignee'].disabled = True       
+            
+
+    def clean(self):
+        #checks:
+        #if team is selected assignee must be member of that team or logged in user
+        #if no team selected, assignee forced to be logged in user
+        cleaned = super().clean()
+        team = cleaned.get('team')
+        assignee = cleaned.get('assignee')
+
+        if team:
+            allowed_ids = list(TeamMember.objects.filter(
+                team=team, email_id__isnull = False).values_list('email_id', flat=True))
+        
+            if self.user:
+                allowed_ids.append(self.user.id)
+            
+            #if user tries to pick someone not on team
+            if assignee and assignee.id not in allowed_ids:
+                raise forms.ValidationError("Assignee must be a member of the selected team (or yourself).")
+        
+        else:
+            if self.user:
+                cleaned['assignee'] = self.user
+        
+        return cleaned
+    
+    def save(self, commit=True):
+        todo = super().save(commit=False)
+        todo.owner = self.cleaned_data.get('assignee') or self.user
+        if commit:
+            todo.save()
+        return todo
 
 class TeamForm(forms.ModelForm):
     class Meta:
