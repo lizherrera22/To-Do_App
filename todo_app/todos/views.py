@@ -5,7 +5,8 @@ from django.urls import reverse
 from django.views.decorators.http import require_POST
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import authenticate, login, logout
-from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
+from django.contrib.auth.forms import UserCreationForm, AuthenticationForm, PasswordResetForm
+from django.contrib.auth.views import PasswordResetView
 
 from .models import Todo, Team, TeamMember, Category
 from .forms import (
@@ -125,16 +126,19 @@ def logout_view(request):
     logout(request)
     return redirect("/")
 
-
-
 def password_recovery(request):
-    # Will be True only after a successful submit + redirect
     show_modal = (request.GET.get("sent") == "1")
 
     if request.method == "POST":
         form = ForgotPasswordForm(request.POST)
         if form.is_valid():
-            return redirect(f"{reverse('password_recovery')}?sent=1")
+            reset_view = PasswordResetView.as_view(
+                template_name="todos/user/password_recovery.html",
+                email_template_name="todos/user/password_reset_email.html",
+                subject_template_name="todos/user/password_reset_subject.txt",
+                success_url=f"{reverse('password_recovery')}?sent=1"
+            )
+            return reset_view(request)
     else:
         form = ForgotPasswordForm()
 

@@ -81,7 +81,14 @@ class PasswordRecoveryForm(forms.Form):
         widget=forms.EmailInput(attrs={"class": "form-control", "autofocus": True})
     )
 
-
+    def clean_email(self):
+        email = self.cleaned_data["email"].strip()
+       
+        if not get_user_model().objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError("No account found with that email address.")
+        return email
+           
+    
 class CustomUserCreationForm(UserCreationForm):
     email = forms.EmailField(
         required=True, widget=forms.TextInput(attrs={"class": "form-control"})
