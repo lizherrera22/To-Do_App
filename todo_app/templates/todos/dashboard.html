@@ -7,34 +7,23 @@
 
 {% block content %}
   <div class="d-flex flex-column align-items-center mt-4">
-
-    <!-- Toolbar: Category dropdown + New ToDo (ALWAYS visible) -->
     <div class="w-75 d-flex justify-content-between align-items-center mb-3">
       <div class="d-flex gap-3">
         <div class="dropdown">
-          <button class="btn btn-outline-secondary dropdown-toggle"
-                  type="button"
-                  id="categoryDropdown"
-                  data-bs-toggle="dropdown"
-                  aria-expanded="false">
-            {% if selected_category %}{{ selected_category }}{% else %}Category{% endif %}
+          <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton"
+                  data-bs-toggle="dropdown" aria-expanded="false">
+            {% if selected %} {{selected}} {% else %} All {% endif %}
           </button>
-          <ul class="dropdown-menu" aria-labelledby="categoryDropdown" style="min-width: 240px;">
-            <li>
-              <a class="dropdown-item" href="javascript:void(0);" onclick="setQueryParam('category','')">
-                {% if not selected_category %}✓ {% endif %}All categories
-              </a>
-            </li>
-            <li><hr class="dropdown-divider"></li>
-
-            {% for c in categories %}
+          <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+            {% if selected %}
+              <li><a class="dropdown-item" href="{% url 'dashboard' %}" data-value="All">All</a></li>
+            {% endif %}
+            {% for category in categories %}
               <li>
-                <a class="dropdown-item" href="javascript:void(0);" onclick="setQueryParam('category','{{ c|escapejs }}')">
-                  {% if c == selected_category %}✓ {% endif %}{{ c }}
+                <a class="dropdown-item" href="{% url 'dashboard_category' category.name%}" data-value="{{ category.name }}">
+                  {{ category.name }}
                 </a>
               </li>
-            {% empty %}
-              <li><span class="dropdown-item-text text-muted">No categories yet</span></li>
             {% endfor %}
           </ul>
         </div>
@@ -107,17 +96,18 @@
   </div>
 
   <script src="{% static 'js/stopwatch.js' %}"></script>
-
-  <!-- Helper for changing ?category= while preserving other params -->
   <script>
-    function setQueryParam(key, value) {
-      const url = new URL(window.location);
-      if (!value) {
-        url.searchParams.delete(key);
-      } else {
-        url.searchParams.set(key, value);
-      }
-      window.location = url.toString();
-    }
+  document.addEventListener('DOMContentLoaded', function() {
+    const dropdownItems = document.querySelectorAll('.dropdown-item');
+    const dropdownButton = document.getElementById('dropdownMenuButton');
+
+    dropdownItems.forEach(item => {
+      item.addEventListener('click', function(e) {
+        const selectedValue = this.getAttribute('data-value');
+        dropdownButton.textContent = selectedValue; // Change button text
+      });
+    });
+  });
+
   </script>
 {% endblock %}
