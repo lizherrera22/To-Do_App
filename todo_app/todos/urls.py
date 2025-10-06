@@ -14,6 +14,7 @@ urlpatterns = [
     path('todos/<int:pk>/delete/', views.todo_delete, name='todo_delete'),
 
     path('dashboard/', views.dashboard, name='dashboard'),
+    path('dashboard/<str:category>/', views.dashboard_category, name='dashboard_category'),
     
     path('register/', views.register_view, name="register"),
     path('login/', views.login_view, name="login"),

@@ -42,6 +42,16 @@ class TodoForm(forms.ModelForm):
             "team": forms.Select(attrs={"class": "form-select"}),
         }
 
+    def save(self, commit=True):
+        instance = super().save(commit=False)
+        new_category = self.cleaned_data["new_category"].strip()
+        if new_category:
+            category, _ = Category.objects.get_or_create(name=new_category)
+            instance.category = category
+        if commit:
+                instance.save()
+        return instance
+
     def __init__(self, *args, **kwargs):
         kwargs.pop("user", None)
         super().__init__(*args, **kwargs)

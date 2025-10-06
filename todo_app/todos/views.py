@@ -68,16 +68,25 @@ def edit_todo(request, pk):
 def dashboard(request):
     todos = Todo.objects.filter(owner=request.user)
 
-    selected_category = request.GET.get("category", "").strip()
-    if selected_category:
-        todos = todos.filter(category__name=selected_category)
-
-    categories = (
-        Category.objects.filter(todos__owner=request.user)
-        .order_by("name")
-        .values_list("name", flat=True)
-        .distinct()
+    categories = Category.objects.all()
+    return render(
+        request,
+        "todos/dashboard.html",
+        {
+            "todos": todos,
+            "categories": categories,
+        },
     )
+
+@login_required
+def dashboard_category(request, category):
+    print("works")
+    todos = Todo.objects.filter(owner=request.user)
+    categories = Category.objects.all()
+
+    if category:
+        user_category = Category.objects.get(name = category)
+        todos = todos.filter(category=user_category)
 
     return render(
         request,
@@ -85,9 +94,13 @@ def dashboard(request):
         {
             "todos": todos,
             "categories": categories,
-            "selected_category": selected_category,
+            "selected": category
         },
     )
+
+
+        
+        
 
 @login_required
 def teams(request):
