@@ -55,8 +55,6 @@ class PasswordRecoveryForm(forms.Form):
         widget=forms.EmailInput(attrs={'class': 'form-control', 'autofocus': True})
     )
 
-
-
     def clean_email(self):
         email = self.cleaned_data["email"].strip()
        
