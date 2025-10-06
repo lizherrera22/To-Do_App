@@ -36,12 +36,21 @@ class TeamMember(models.Model):
 
     def __str__(self) -> str:
         return self.team.name
+    
+class Category(models.Model):
+    name = models.CharField(max_length=100, unique=True)
+    
+    def __str__(self) -> str:
+        return self.name
 
 
 class Todo(models.Model):
     title = models.CharField(max_length=255)
     description = models.TextField(blank=True)
     due_date = models.DateField(null=True, blank=True)
+
+    category = models.ForeignKey(Category, on_delete=models.SET_NULL, null=True, blank=True, related_name="todos")
+
 
     team = models.ForeignKey(
         Team,
