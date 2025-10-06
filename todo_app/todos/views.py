@@ -42,9 +42,10 @@ def create_todo(request):
     if request.method == 'POST':
         form = TodoForm(request.POST, user=request.user)
         if form.is_valid():
-            todo = form.save(commit=False)
-            todo.owner = request.user
-            todo.save()
+            #todo = form.save(commit=False)
+            #todo.owner = request.user
+            #todo.save()
+            form.save()
             messages.success(request,'ToDo created.')
             return redirect('dashboard')
     else:
