@@ -18,6 +18,25 @@
     <form method="post" style="width: 100%;">
       {% csrf_token %}
       {{ form.as_p }}
+
+      <div class="mb-3">
+        <label for="category_combined" class="form-label">Category:</label>
+        <input
+          type="text"
+          id="category_combined"
+          name="category_combined"
+          class="form-control"
+          list="category-list"
+          
+          placeholder="Select or type a category..."
+        />
+        <datalist id="category-list">
+          {% for c in categories %}
+            <option value="{{ c }}"></option>
+          {% endfor %}
+        </datalist>
+      </div>
+
       <div style="margin-top: 10px;">
         <button type="submit" class="btn btn-success">
           {% if form.instance.pk %}Update{% else %}Save{% endif %}
@@ -44,8 +63,8 @@
       while (assignee.firstChild) assignee.removeChild(assignee.firstChild);
       for (const u of list){
         const opt = document.createElement('option');
-        opt.value = u.id; //form submits user id
-        opt.textContent = u.email; //what user sees
+        opt.value = u.id; 
+        opt.textContent = u.email; 
         assignee.appendChild(opt);
       }
       assignee.disabled = (teamId == "" || teamId == null);
@@ -58,6 +77,43 @@
     rebuildAssignees(team.value);
     team.addEventListener('change', onTeamChange);
 
+    (function () {
+      const formEl = document.querySelector('form');
+      const origCat = document.getElementById('id_category');      // Django-rendered field
+      const newCat  = document.getElementById('category_combined');
+      const maybeNewCat = document.querySelector('[name="new_category"]'); // if present
+
+      if (origCat) {
+        const row = origCat.closest('p') || origCat.parentElement;
+        if (row) row.style.display = 'none';
+      }
+      if (maybeNewCat) {
+        const row2 = maybeNewCat.closest('p') || maybeNewCat.parentElement;
+        if (row2) row2.style.display = 'none';
+      }
+
+      if (origCat && newCat && !newCat.value) {
+        const sel = origCat.options[origCat.selectedIndex];
+        
+        newCat.value = sel ? sel.text : "";
+    }
+
+  // on submit: map typed name -> existing option id (if any); else leave blank
+    function idForName(name) {
+      if (!origCat) return '';
+      for (const opt of origCat.options) {
+        if (opt.text.trim() === name.trim()) return opt.value; // return id
+      }
+      return '';
+    }
+
+    if (formEl && origCat && newCat) {
+      formEl.addEventListener('submit', () => {
+        const id = idForName(newCat.value);
+        origCat.value = id || '';   // blank means "create new" in the view
+      });
+      }
+    })();
   </script>
 
 </div>

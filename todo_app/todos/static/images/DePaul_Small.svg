@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-label="DePaul ToDo Icon">
+  <style>
+    :root { --dp-blue: #1064B5; }
+    .logo-square {
+      fill: none;
+      stroke: var(--dp-blue);
+      stroke-width: 20;
+    }
+    .check {
+      fill: none;
+      stroke: var(--dp-blue);
+      stroke-width: 22;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  </style>
+  <rect class="logo-square" x="16" y="16" width="288" height="288" rx="36" ry="36"/>
+  <path class="check" d="M95 168 L150 220 L230 115" />
+</svg>
