@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 380" role="img" aria-label="DePaul ToDo">
+  <style>
+    :root { --dp-blue: #1064B5; } /* DePaul Blue */
+
+    /* Rounded square */
+    .logo-square {
+      fill: none;
+      stroke: var(--dp-blue);
+      stroke-width: 20; /* ⬆ thicker */
+      opacity: 0;
+      animation: squareIn 450ms ease-out forwards;
+    }
+
+    /* The animated checkmark */
+    #check {
+      fill: none;
+      stroke: var(--dp-blue);
+      stroke-width: 22; /* ⬆ thicker */
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 1000;
+      stroke-dashoffset: 1000;
+      animation: draw 900ms ease-out 150ms forwards;
+    }
+
+    /* Wordmark */
+    .logo-wordmark {
+      fill: var(--dp-blue);
+      font: 800 32px system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      text-anchor: middle;
+      opacity: 0;
+      transform: translateY(6px);
+      letter-spacing: .5px;
+      animation: wordIn 420ms ease-out 600ms forwards;
+    }
+
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    @keyframes squareIn { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+    @keyframes wordIn { to { opacity: 1; transform: translateY(0); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      #check, .logo-square, .logo-wordmark {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+        stroke-dashoffset: 0 !important;
+      }
+    }
+  </style>
+
+  <!-- Square -->
+  <rect class="logo-square" x="16" y="16" width="288" height="288" rx="36" ry="36"/>
+
+  <!-- Animated check -->
+  <path id="check" pathLength="1000" d="M95 168 L150 220 L230 115" />
+
+  <!-- Wordmark moved slightly lower -->
+  <text class="logo-wordmark" x="160" y="355">DePaul ToDo</text>
+</svg>

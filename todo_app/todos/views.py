@@ -20,6 +20,8 @@ from .forms import (
 from django.core.mail import send_mail
 from django.conf import settings
 
+DEFAULT_CATEGORIES = ["Work", "School", "Social", "Personal Tasks"]
+
 
 def ping(request):
     return HttpResponse("pong")
@@ -44,12 +46,24 @@ def create_todo(request):
         if form.is_valid():
             todo = form.save(commit=False)
             todo.owner = request.user
+
+            cat_name = (request.POST.get("category_combined") or "").strip()
+            if cat_name:
+                normalized_name = cat_name.title()
+                existing = Category.objects.filter(name__iexact=normalized_name).first()
+                if existing:
+                    todo.category = existing
+                else:
+                    todo.category = Category.objects.create(name=normalized_name)
+
             todo.save()
             messages.success(request,'ToDo created.')
             return redirect('dashboard')
     else:
         form = TodoForm(user=request.user)
-    return render(request,'todos/form.html', {'form': form, 'page_title': 'Create ToDo'})
+    existing = Category.objects.values_list('name', flat=True)
+    categories = sorted({(n or "").strip().title() for n in existing} | set(DEFAULT_CATEGORIES))
+    return render(request,'todos/form.html', {'form': form, 'page_title': 'Create ToDo', 'categories': categories})
 
 @login_required
 def edit_todo(request, pk):
@@ -57,18 +71,45 @@ def edit_todo(request, pk):
     if request.method == 'POST':
         form = TodoForm(request.POST, instance=todo, user=request.user)
         if form.is_valid():
-            form.save()
+            form.save(commit=False)
+
+            cat_name = (request.POST.get("category_combined") or "").strip()
+            if cat_name:
+                normalized_name = cat_name.title()
+                existing = Category.objects.filter(name__iexact=normalized_name).first()
+                if existing:
+                    todo.category = existing
+                else:
+                    todo.category = Category.objects.create(name=normalized_name)
+            todo.save()
+
             messages.success(request, 'ToDo updated.')
             return redirect('dashboard')
     else:
         form = TodoForm(instance=todo, user=request.user)
-    return render(request,'todos/form.html', {'form': form, 'page_title': 'Edit ToDo'})
+    existing = Category.objects.values_list('name', flat=True)
+    categories = sorted({(n or "").strip().title() for n in existing} | set(DEFAULT_CATEGORIES))
+
+    return render(
+        request,
+        'todos/form.html',
+        {
+            'form': form,
+            'page_title': 'Edit ToDo',
+            'categories': categories,
+        }
+    )
 
 @login_required
 def dashboard(request):
     todos = Todo.objects.filter(owner=request.user)
 
-    categories = Category.objects.all()
+    used = (Category.objects
+            .filter(todos__owner=request.user) 
+            .values_list('name', flat=True)
+            .distinct())
+
+    categories = sorted({n.strip().title() for n in used}| set(DEFAULT_CATEGORIES))
     return render(
         request,
         "todos/dashboard.html",
@@ -80,13 +121,16 @@ def dashboard(request):
 
 @login_required
 def dashboard_category(request, category):
-    print("works")
     todos = Todo.objects.filter(owner=request.user)
-    categories = Category.objects.all()
+
+    used = (Category.objects
+            .filter(todos__owner=request.user)
+            .values_list('name', flat=True)
+            .distinct())
+    categories = sorted({n.strip().title() for n in used} | set(DEFAULT_CATEGORIES))
 
     if category:
-        user_category = Category.objects.get(name = category)
-        todos = todos.filter(category=user_category)
+        todos = todos.filter(category__name__iexact=category)
 
     return render(
         request,

@@ -1,6 +1,12 @@
+{% load static %}
 <nav class="navbar navbar-light bg-light">
-    <div>
-        <a class="navbar-brand" href="{% url 'landing' %}">DePaul ToDo</a>
+    <div class="d-flex align-items-center" style = "padding-left: 20px;">
+        <a class="navbar-brand d-flex align-items-center" href="{% url 'landing' %}">
+            <img src="{% static 'images/DePaul_Small.svg' %}" 
+                 alt="DePaul ToDo Logo" 
+                 style="height: 36px; width: auto; margin-right: 8px;">
+            <span style="color: #1064B5; font-weight: 600;">DePaul ToDo</span>
+        </a>
         <a class="navbar-brand" href="{% url 'about' %}">About</a>
     </div>
     <div>

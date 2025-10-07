@@ -15,14 +15,11 @@
             {% if selected %} {{selected}} {% else %} All {% endif %}
           </button>
           <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-            {% if selected %}
-              <li><a class="dropdown-item" href="{% url 'dashboard' %}" data-value="All">All</a></li>
-            {% endif %}
-            {% for category in categories %}
+            <li><a class="dropdown-item" href="{% url 'dashboard' %}">All</a></li>
+            
+            {% for c in categories %}
               <li>
-                <a class="dropdown-item" href="{% url 'dashboard_category' category.name%}" data-value="{{ category.name }}">
-                  {{ category.name }}
-                </a>
+                <a class="dropdown-item" href="{% url 'dashboard_category' c%}">{{ c }} </a>
               </li>
             {% endfor %}
           </ul>
@@ -86,8 +83,8 @@
       {% endfor %}
     {% else %}
       <div class="alert alert-info w-75 text-center">
-        {% if selected_category %}
-          No ToDos found for category "<strong>{{ selected_category }}</strong>".
+        {% if selected %}
+          No ToDos found for category "<strong>{{ selected }}</strong>".
         {% else %}
           No ToDos yet.
         {% endif %}
