@@ -45,7 +45,7 @@ class TodoForm(forms.ModelForm):
 
     class Meta:
         model = Todo
-        fields = ['title', 'description', 'due_date', 'category', 'team','assignee']
+        fields = ['title', 'description', 'due_date', 'team','assignee', 'category']
         widgets = {
             "title": forms.TextInput(
                 attrs={"placeholder": "title", "class": "form-control", "required": True}
@@ -55,28 +55,17 @@ class TodoForm(forms.ModelForm):
             ),
             "due_date": DateInput(attrs={"class": "form-control", "required": True}),
             "category": forms.Select(attrs={"class": "form-select"}),
-            "team": forms.Select(attrs={"class": "form-select"}),
         }
 
-    def save(self, commit=True):
-        instance = super().save(commit=False)
-        new_category = self.cleaned_data["new_category"].strip()
-        if new_category:
-            category, _ = Category.objects.get_or_create(name=new_category)
-            instance.category = category
-        if commit:
-                instance.save()
-        return instance
 
     def __init__(self, *args, **kwargs):
-        kwargs.pop("user", None)
+        self.user = kwargs.pop("user", None)
         super().__init__(*args, **kwargs)
         if self.user:
             self.fields['assignee'].widget.attrs['data-me'] = str(self.user.id)
-            
-        
 
-        #figure out what teams the user can see, teams they own or are apart of
+
+                
         if self.user:
             owned_teams = Team.objects.filter(owner=self.user)
             my_teams = Team.objects.filter(members__email=self.user)
@@ -85,15 +74,6 @@ class TodoForm(forms.ModelForm):
         else:
             teams_qs = Team.objects.none()
         
-        self.fields["category"] = forms.ModelChoiceField(
-            queryset=Category.objects.all().order_by("name"),
-            required=False,
-            empty_label="Select Category",
-            widget=forms.Select(attrs={"class": "form-select"}),
-        )
-
-        if self.instance and self.instance.pk and getattr(self.instance, "team", None):
-            self.fields["team"].initial = self.instance.team
 
         #make sure dropdown shows those teams
         self.fields['team'].queryset = teams_qs
@@ -170,7 +150,11 @@ class TodoForm(forms.ModelForm):
     
     def save(self, commit=True):
         todo = super().save(commit=False)
+        new_category = self.cleaned_data["new_category"].strip()
         todo.owner = self.cleaned_data.get('assignee') or self.user
+        if new_category:
+            category, _ = Category.objects.get_or_create(name=new_category)
+            todo.category = category
         if commit:
             todo.save()
         return todo

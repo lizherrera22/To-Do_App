@@ -17,45 +17,13 @@
   <div style="flex: 2; padding: 24px;">
     <form method="post" style="width: 100%;">
       {% csrf_token %}
-
-      <div class="mb-3">
-        <label class="form-label">Title:</label>
-        {{ form.title }}
-      </div>
-
-      <div class="mb-3">
-        <label class="form-label">Description:</label>
-        {{ form.description }}
-      </div>
-
-      <div class="mb-3">
-        <label class="form-label">Due date:</label>
-        {{ form.due_date }}
-      </div>
-
-      <div class="mb-3">
-        <label class="form-label">Category:</label>
-        {{ form.category }}
-      </div>
-      
-      <!-- ➕ new line to allow typing -->
-      <div class="mb-3">
-        <label class="form-label" for="{{ form.new_category.id_for_label }}">Or type a new category:</label>
-        {{ form.new_category }}
-      </div>
-
-      <div class="mb-3">
-        <label class="form-label">Team:</label>
-        {{ form.team }}
-      </div>
-
-      <div class="d-flex gap-2">
+      {{ form.as_p }}
+      <div style="margin-top: 10px;">
         <button type="submit" class="btn btn-success">
           {% if form.instance.pk %}Update{% else %}Save{% endif %}
         </button>
-        <a href="{% url 'dashboard' %}" class="btn btn-danger">Cancel</a>
+        <a href="{% url 'dashboard' %}" class="btn btn-danger" style="margin-left: 10px;">Cancel</a>
       </div>
-
     </form>
   </div>
 
@@ -93,5 +61,4 @@
   </script>
 
 </div>
-
 {% endblock %}
