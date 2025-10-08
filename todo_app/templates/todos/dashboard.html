@@ -13,10 +13,10 @@
         <div class="dropdown">
           <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton"
                   data-bs-toggle="dropdown" aria-expanded="false">
-            {% if selected %} {{selected}} {% else %} All {% endif %}
+            {{ selected |default:"All Categories"}}
           </button>
           <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-            <li><a class="dropdown-item" href="{% url 'dashboard' %}">All</a></li>
+            <li><a class="dropdown-item" href="{% url 'dashboard' %}">All Categories</a></li>
             {% for c in categories %}
               <li><a class="dropdown-item" href="{% url 'dashboard_category' c %}">{{ c }}</a></li>
             {% endfor %}
