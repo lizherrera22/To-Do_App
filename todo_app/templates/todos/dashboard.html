@@ -9,6 +9,7 @@
   <div class="d-flex flex-column align-items-center mt-4">
     <div class="w-75 d-flex justify-content-between align-items-center mb-3">
       <div class="d-flex gap-3">
+        {# ----- Existing CATEGORY dropdown (unchanged) ----- #}
         <div class="dropdown">
           <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton"
                   data-bs-toggle="dropdown" aria-expanded="false">
@@ -16,14 +17,30 @@
           </button>
           <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
             <li><a class="dropdown-item" href="{% url 'dashboard' %}">All</a></li>
-            
             {% for c in categories %}
-              <li>
-                <a class="dropdown-item" href="{% url 'dashboard_category' c%}">{{ c }} </a>
-              </li>
+              <li><a class="dropdown-item" href="{% url 'dashboard_category' c %}">{{ c }}</a></li>
             {% endfor %}
           </ul>
         </div>
+
+        {# ----- NEW: TEAMS dropdown ----- #}
+        <div class="dropdown">
+          <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownTeams"
+                  data-bs-toggle="dropdown" aria-expanded="false">
+            {{ selected_team_name|default:"Teams" }}
+          </button>
+          <ul class="dropdown-menu" aria-labelledby="dropdownTeams">
+            <li><a class="dropdown-item" href="{% url 'dashboard_team_all' %}">All Teams</a></li>
+            {% if user_teams %}
+              {% for t in user_teams %}
+                <li><a class="dropdown-item" href="{% url 'dashboard_team' t.id %}">{{ t.name }}</a></li>
+              {% endfor %}
+            {% else %}
+              <li><span class="dropdown-item-text text-muted">No teams</span></li>
+            {% endif %}
+          </ul>
+        </div>
+        {# ----- /NEW ----- #}
       </div>
 
       <a href="{% url 'todo_create' %}" class="btn btn-primary">New ToDo</a>
@@ -94,17 +111,23 @@
 
   <script src="{% static 'js/stopwatch.js' %}"></script>
   <script>
-  document.addEventListener('DOMContentLoaded', function() {
-    const dropdownItems = document.querySelectorAll('.dropdown-item');
-    const dropdownButton = document.getElementById('dropdownMenuButton');
+    // Optional: update button labels immediately on click (page will still navigate)
+    document.addEventListener('DOMContentLoaded', function() {
+      // Category dropdown label
+      document.querySelectorAll('#dropdownMenuButton + .dropdown-menu .dropdown-item')
+        .forEach(function(item) {
+          item.addEventListener('click', function() {
+            document.getElementById('dropdownMenuButton').textContent = this.textContent.trim();
+          });
+        });
 
-    dropdownItems.forEach(item => {
-      item.addEventListener('click', function(e) {
-        const selectedValue = this.getAttribute('data-value');
-        dropdownButton.textContent = selectedValue; // Change button text
-      });
+      // Teams dropdown label
+      document.querySelectorAll('#dropdownTeams + .dropdown-menu .dropdown-item')
+        .forEach(function(item) {
+          item.addEventListener('click', function() {
+            document.getElementById('dropdownTeams').textContent = this.textContent.trim();
+          });
+        });
     });
-  });
-
   </script>
 {% endblock %}
