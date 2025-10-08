@@ -16,7 +16,7 @@ class TodoForm(forms.ModelForm):
     category = forms.ModelChoiceField(
         queryset=Category.objects.all(),
         required=False,
-        empty_label="Select Category",
+        empty_label="",
         widget=forms.Select(attrs={"class": "form-select"}),
     )
 

@@ -20,12 +20,8 @@ from .forms import (
 from django.core.mail import send_mail
 from django.conf import settings
 
-DEFAULT_CATEGORIES = ["Work", "School", "Social", "Personal Tasks"]
-
-
 def ping(request):
     return HttpResponse("pong")
-
 
 @login_required
 def todos_list(request):
@@ -62,7 +58,7 @@ def create_todo(request):
     else:
         form = TodoForm(user=request.user)
     existing = Category.objects.values_list('name', flat=True)
-    categories = sorted({(n or "").strip().title() for n in existing} | set(DEFAULT_CATEGORIES))
+    categories = sorted({(n or "").strip().title() for n in existing})
     return render(request,'todos/form.html', {'form': form, 'page_title': 'Create ToDo', 'categories': categories})
 
 @login_required
@@ -88,7 +84,7 @@ def edit_todo(request, pk):
     else:
         form = TodoForm(instance=todo, user=request.user)
     existing = Category.objects.values_list('name', flat=True)
-    categories = sorted({(n or "").strip().title() for n in existing} | set(DEFAULT_CATEGORIES))
+    categories = sorted({(n or "").strip().title() for n in existing})
 
     return render(
         request,
@@ -104,12 +100,9 @@ def edit_todo(request, pk):
 def dashboard(request):
     todos = Todo.objects.filter(owner=request.user)
 
-    used = (Category.objects
-            .filter(todos__owner=request.user) 
-            .values_list('name', flat=True)
-            .distinct())
+    categories = Category.objects.all()
 
-    categories = sorted({n.strip().title() for n in used}| set(DEFAULT_CATEGORIES))
+
     return render(
         request,
         "todos/dashboard.html",
@@ -123,14 +116,12 @@ def dashboard(request):
 def dashboard_category(request, category):
     todos = Todo.objects.filter(owner=request.user)
 
-    used = (Category.objects
-            .filter(todos__owner=request.user)
-            .values_list('name', flat=True)
-            .distinct())
-    categories = sorted({n.strip().title() for n in used} | set(DEFAULT_CATEGORIES))
+    categories = Category.objects.all()
+
 
     if category:
-        todos = todos.filter(category__name__iexact=category)
+        user_category = Category.objects.get(name = category)
+        todos = todos.filter(category=user_category)
 
     return render(
         request,
@@ -141,10 +132,6 @@ def dashboard_category(request, category):
             "selected": category
         },
     )
-
-
-        
-        
 
 @login_required
 def teams(request):
