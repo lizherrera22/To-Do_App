@@ -15,7 +15,12 @@ urlpatterns = [
 
     path('dashboard/', views.dashboard, name='dashboard'),
     path('dashboard/<str:category>/', views.dashboard_category, name='dashboard_category'),
-    
+
+    # --- NEW: Teams filter routes for the dashboard ---
+    path('dashboard/team/all/', views.dashboard_team_all, name='dashboard_team_all'),
+    path('dashboard/team/<int:team_id>/', views.dashboard_team, name='dashboard_team'),
+    # --------------------------------------------------
+
     path('register/', views.register_view, name="register"),
     path('login/', views.login_view, name="login"),
     path('logout/', views.logout_view, name="logout"),
@@ -34,7 +39,7 @@ urlpatterns = [
         ),
         name="password_reset_complete",
     ),
-    
+
     path('teams/', views.teams, name='teams'),
     path('teams/new', views.create_team, name="create_team"),
     path('teams/<int:id>/', views.team_detail, name='team_detail'),

@@ -238,28 +238,48 @@ class CustomAuthenticationForm(AuthenticationForm):
     )
 
 
+# Replace the entire AddMemberForm with this
+
 class AddMemberForm(forms.Form):
+    # keep the same field name so your template doesn't need changes
     member_name = forms.CharField(
         max_length=100,
         required=True,
         widget=forms.TextInput(attrs={"class": "form-control"}),
+        label="Team member email"
     )
+
+    # set by the view before calling is_valid()
     team = None
 
     def clean_member_name(self):
         name = (self.cleaned_data.get("member_name") or "").strip()
+        User = get_user_model()
+
         if not name:
-            raise forms.ValidationError("Please enter team member name.")
-        if self.team and self.team.members.filter(full_name=name).exists():
+            raise forms.ValidationError("Please enter team member email.")
+
+        # find the user by email
+        try:
+            user = User.objects.get(email__iexact=name)
+        except User.DoesNotExist:
+            raise forms.ValidationError("User doesn't exist.")
+
+        # prevent duplicates on this team
+        if self.team and self.team.members.filter(email=user).exists():
             raise forms.ValidationError("That team member already exists.")
+
+        # stash for save()
+        self._member_user = user
         return name
 
     def save(self, commit=True):
         if not self.team:
             raise ValueError("You must set team before calling save.")
-        member = TeamMember(
-            team=self.team, full_name=self.cleaned_data["member_name"].strip()
-        )
+        if not hasattr(self, "_member_user"):
+            self.full_clean()  # ensure clean() ran
+
+        member = TeamMember(team=self.team, email=self._member_user)
         if commit:
             member.save()
         return member

@@ -20,6 +20,9 @@ from .forms import (
 from django.core.mail import send_mail
 from django.conf import settings
 
+# >>> NEW <<<
+from django.db.models import Q  # used to collect teams the user owns or belongs to
+
 def ping(request):
     return HttpResponse("pong")
 
@@ -99,9 +102,14 @@ def edit_todo(request, pk):
 @login_required
 def dashboard(request):
     todos = Todo.objects.filter(owner=request.user)
-
     categories = Category.objects.all()
 
+    # >>> NEW <<<  (compare TeamMember.email FK to User obj)
+    user_teams = (
+        Team.objects.filter(Q(owner=request.user) | Q(members__email=request.user))
+        .distinct()
+        .order_by('name')
+    )
 
     return render(
         request,
@@ -109,19 +117,27 @@ def dashboard(request):
         {
             "todos": todos,
             "categories": categories,
+            # >>> NEW <<<
+            "user_teams": user_teams,
+            "selected_team_name": "Teams",
         },
     )
 
 @login_required
 def dashboard_category(request, category):
     todos = Todo.objects.filter(owner=request.user)
-
     categories = Category.objects.all()
-
 
     if category:
         user_category = Category.objects.get(name = category)
         todos = todos.filter(category=user_category)
+
+    # >>> NEW <<<  (compare TeamMember.email FK to User obj)
+    user_teams = (
+        Team.objects.filter(Q(owner=request.user) | Q(members__email=request.user))
+        .distinct()
+        .order_by('name')
+    )
 
     return render(
         request,
@@ -129,9 +145,59 @@ def dashboard_category(request, category):
         {
             "todos": todos,
             "categories": categories,
-            "selected": category
+            "selected": category,
+            # >>> NEW <<<
+            "user_teams": user_teams,
+            "selected_team_name": "Teams",
         },
     )
+
+# >>> NEW <<<  — Team-filtered dashboard views used by the new dropdown
+@login_required
+def dashboard_team_all(request):
+    """Show all todos (no team filter) but label the Teams button as 'All Teams'."""
+    todos = Todo.objects.filter(owner=request.user)
+    categories = Category.objects.all()
+    user_teams = (
+        Team.objects.filter(Q(owner=request.user) | Q(members__email=request.user))
+        .distinct()
+        .order_by('name')
+    )
+    return render(
+        request,
+        "todos/dashboard.html",
+        {
+            "todos": todos,
+            "categories": categories,
+            "user_teams": user_teams,
+            "selected_team_name": "All Teams",
+        },
+    )
+
+@login_required
+def dashboard_team(request, team_id):
+    """Filter todos by a specific team the user belongs to/owns."""
+    # Only allow teams the user owns or is a member of
+    user_team_qs = Team.objects.filter(
+        Q(owner=request.user) | Q(members__email=request.user)
+    ).distinct()
+    team = get_object_or_404(user_team_qs, id=team_id)
+
+    todos = Todo.objects.filter(owner=request.user, team=team)
+    categories = Category.objects.all()
+    user_teams = user_team_qs.order_by('name')
+
+    return render(
+        request,
+        "todos/dashboard.html",
+        {
+            "todos": todos,
+            "categories": categories,
+            "user_teams": user_teams,
+            "selected_team_name": team.name,
+        },
+    )
+# >>> END NEW <<<
 
 @login_required
 def teams(request):
@@ -281,5 +347,3 @@ def todo_delete(request, pk):
 @login_required
 def cancel_update(request):
     return redirect('landing')
-
-
